@@ -35,8 +35,10 @@ from mouflon_population.rarity import (
     Pending,
     Rarity,
     assess,
+    confirmation_band,
     garden_level,
     regional_level,
+    silent_check_outcome,
 )
 from mouflon_population.sources import (
     AudioSource,
@@ -122,6 +124,7 @@ class Service:
             settings.screen_size if settings.screen_enabled else None,
             settings.screen_refresh_minutes * 60,
             settings.screen_view,
+            settings.song_player,
         )
         self.library = library
         self.geo_probabilities: dict[str, float] | None = None
@@ -287,16 +290,23 @@ class Service:
         - "repeat": sure and common: confirmed once heard again, no Perch call.
         - "at_once": the same, when ``common_confirm_twice`` is off.
         """
-        if detection.confidence < self.settings.second_opinion_threshold:
-            return "checks"
-        if rarity.is_rare:
-            return "checks"
-        if self.local_level(detection.scientific, now) == "rare":
-            return "checks"
-        if self.settings.test_mode or not self.settings.common_confirm_twice:
+        settings = self.settings
+        local = (
+            "skipped:not_needed"
+            if detection.confidence < settings.second_opinion_threshold
+            or rarity.is_rare
+            else self.local_level(detection.scientific, now)
+        )
+        return confirmation_band(
+            detection.confidence,
+            is_rare=rarity.is_rare,
+            local=local,
+            silent_min=settings.silent_check_min,
+            min_confidence=settings.min_confidence,
+            sure_threshold=settings.second_opinion_threshold,
             # Test mode replays one foreign recording: log sure birds at once.
-            return "at_once"
-        return "repeat"
+            confirm_twice=settings.common_confirm_twice and not settings.test_mode,
+        )
 
     def _silent_check(self, window, detection, observation, now) -> bool:
         """0.20-0.50: published only if plausible locally AND Perch agrees >= 0.70.
@@ -307,19 +317,15 @@ class Service:
         scientific = detection.scientific
         if scientific in self.rarity_today or scientific in self.tracker.pending:
             return False
+        agreement = self.settings.perch_agreement
         local = self.local_level(scientific, now)
-        if local != "observed":
-            self._count_silent("rejected" if local == "rare" else "skipped")
-            return False
-        if self.second_opinion is None:
-            self._count_silent("skipped")
+        if local != "observed" or self.second_opinion is None:
+            self._count_silent(silent_check_outcome(local, None, None, agreement))
             return False
         opinion = self.second_opinion.ask(window, scientific, silent=True)
-        if opinion.verdict.startswith("skipped"):
-            self._count_silent("skipped")
-            return False
-        if (opinion.score or 0.0) < self.settings.perch_agreement:
-            self._count_silent("rejected")
+        outcome = silent_check_outcome(local, opinion.verdict, opinion.score, agreement)
+        if outcome != "rescued":
+            self._count_silent(outcome)
             return False
         log.info(
             "Silent check: %s rescued (BirdNET %.2f, Perch %.2f)",

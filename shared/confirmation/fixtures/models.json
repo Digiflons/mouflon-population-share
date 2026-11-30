@@ -1,0 +1,19 @@
+{
+  "about": "Resolving the limits for one acoustic model: the model's score limits from thresholds.json 'models', plus every 'shared' limit. Both sides must resolve the same values and refuse an unknown model. 'provisional' is true until the model's limits are calibrated from data.",
+  "defaults": {"garden": "birdnet-2.4", "companion": "birdnet-3.0"},
+  "cases": [
+    {
+      "model": "birdnet-2.4",
+      "provisional": false,
+      "limits": {"silent_check_min": 0.20, "min_confidence": 0.50, "second_opinion_threshold": 0.75, "rare_min_confidence": 0.75,
+                 "perch_agreement": 0.70, "required_checks": 2, "confirm_window_minutes": 15}
+    },
+    {
+      "model": "birdnet-3.0",
+      "provisional": true,
+      "limits": {"silent_check_min": 0.20, "min_confidence": 0.50, "second_opinion_threshold": 0.75, "rare_min_confidence": 0.75,
+                 "perch_agreement": 0.70, "required_checks": 2, "confirm_window_minutes": 15}
+    }
+  ],
+  "unknown": ["birdnet-2.2", "perch-v2", ""]
+}

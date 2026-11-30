@@ -56,6 +56,14 @@ TEXTS: dict[str, dict[str, str]] = {
         "status_window": "en dehors des heures d'écoute",
         "status_wind": "en pause : vent ({value} km/h)",
         "status_rain": "en pause : pluie",
+        "song_tap": "♪ Toucher pour écouter",
+        "song_none": "Pas de chant de référence",
+        "song_no_player": (
+            "Aucune enceinte fixe choisie. Touchez une gravure du tableau de bord "
+            "pour écouter le chant sur cet appareil, ou choisissez une enceinte : "
+            "réglage « Enceinte fixe pour les chants » de l'App Mouflon "
+            "Population, ou champ « Enceinte » du script."
+        ),
     },
     "en": {
         "tag_new": "New for the garden",
@@ -100,6 +108,14 @@ TEXTS: dict[str, dict[str, str]] = {
         "status_window": "outside listening window",
         "status_wind": "paused: wind ({value} km/h)",
         "status_rain": "paused: rain",
+        "song_tap": "♪ Tap to listen",
+        "song_none": "No reference song",
+        "song_no_player": (
+            "No fixed speaker chosen. Tap a drawing on the dashboard to hear the "
+            "song on this device, or choose a speaker: the Mouflon Population "
+            'App\'s "Fixed speaker for songs" setting, or the script\'s "Speaker" '
+            "field."
+        ),
     },
 }
 

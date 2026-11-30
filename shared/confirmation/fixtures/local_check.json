@@ -1,0 +1,39 @@
+{
+  "about": "Local observation check. A species is 'observed' in a BirdNET week when, over that week and its two neighbours (week 48 and week 1 are neighbours), it has at least local_min_records records AND at least local_min_share of all bird records; otherwise 'rare'. Synthetic tables are sparse: every week holds 'default' unless listed. 'bundled' cases read the real table app/crosscheck/belgium-weekly.json shared with the Pi.",
+  "tables": {
+    "records": {
+      "total_per_week": 1000,
+      "aliases": {"Beta nova": "Beta vetus"},
+      "species": {
+        "Alpha alpha": {"default": 0, "weeks": {"48": 10, "1": 10, "2": 10}},
+        "Beta vetus": {"default": 50, "weeks": {}}
+      }
+    },
+    "share": {
+      "total_per_week": 1000000,
+      "aliases": {},
+      "species": {
+        "Delta delta": {"default": 40, "weeks": {}},
+        "Epsilon epsilon": {"default": 120, "weeks": {}}
+      }
+    }
+  },
+  "cases": [
+    {"table": "records", "species": "Alpha alpha", "week": 1, "records": 30, "level": "observed"},
+    {"table": "records", "species": "Alpha alpha", "week": 2, "records": 20, "level": "rare"},
+    {"table": "records", "species": "Alpha alpha", "week": 48, "records": 20, "level": "rare"},
+    {"table": "records", "species": "Alpha alpha", "week": 47, "records": 10, "level": "rare"},
+    {"table": "records", "species": "Beta nova", "week": 10, "records": 150, "level": "observed"},
+    {"table": "records", "species": "Unknown species", "week": 10, "records": 0, "level": "rare"},
+    {"table": "share", "species": "Delta delta", "week": 20, "records": 120, "level": "rare"},
+    {"table": "share", "species": "Epsilon epsilon", "week": 20, "records": 360, "level": "observed"},
+    {"table": "bundled", "species": "Parus major", "week": 18, "level": "observed"},
+    {"table": "bundled", "species": "Turdus merula", "week": 1, "level": "observed"},
+    {"table": "bundled", "species": "Erithacus rubecula", "week": 48, "level": "observed"},
+    {"table": "bundled", "species": "Ficedula hypoleuca", "week": 17, "level": "observed"},
+    {"table": "bundled", "species": "Ficedula hypoleuca", "week": 5, "level": "rare"},
+    {"table": "bundled", "species": "Upupa epops", "week": 18, "level": "rare"},
+    {"table": "bundled", "species": "Corvus monedula", "week": 18, "level": "observed"},
+    {"table": "bundled", "species": "Bubo scandiacus", "week": 10, "level": "rare"}
+  ]
+}

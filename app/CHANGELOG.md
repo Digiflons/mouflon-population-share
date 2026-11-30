@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.8.1 — fix: songs could not be placed (2026-11-28, MOUL-48)
+
+- Tapping an engraving now opens its song. In 0.8.0 the App could not create its folder in Home Assistant's media folder (permission denied), so the song pages were empty. At start-up the App now prepares its own sub-folder `mouflon_population` there, and nothing else in the media folder.
+
+## 0.8.0 — bird songs: tap an engraving to listen (2026-11-28, MOUL-48)
+
+- **Reference songs are in the App:** all 216 birds of the library now have a song (198 of them their song, the others a typical call). Each is a short (12-second) recording of the species from xeno-canto, chosen for its quality and recorded in or near Western Europe where possible, with its volume evened out. The recordist, the recording number, its licence and a link are kept for each one. These are recordings of each species made by other people, **never sound from your garden**, which is still never kept.
+- **Tap to listen, on your phone or tablet:** tapping a bird's engraving in the dashboard's Gallery (the last bird or one of today's six) opens its song in Home Assistant's media page, set to play on the device you are holding; tap the bird's name there and the song plays on that phone or tablet. Nothing extra to install, and the songs stay behind your Home Assistant sign-in. A long press opens the bird's details, as a tap did before. Under each engraving, "♪ Tap to listen" (French: "♪ Toucher pour écouter") shows a song is available, or "No reference song" ("Pas de chant de référence").
+- **Optional setting "Fixed speaker for songs"** (French: "Enceinte fixe pour les chants"), empty by default: only for a button or an automation that should play a song on a given speaker, through the optional "play the song" script. The two older song scripts keep working.
+- Nothing new is downloaded by the Pi: the songs are bundled with the App.
+
 ## 0.7.0 — cross-checks: Perch second opinion and Belgian observations (2026-11-23, MOUL-54, MOUL-55)
 
 - **Second opinion (Perch).** When a bird has to be confirmed, Google DeepMind's Perch 2.0 model listens again to the same 3 seconds, still in memory, and says whether it hears the same species. Nothing is ever recorded.

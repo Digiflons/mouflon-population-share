@@ -1,0 +1,117 @@
+{
+  "about": "Two-of-four confirmation. Checks: confident (a detection >= rare_min_confidence), again (two detections in the window), perch (Perch agrees), local (observed locally). Each scenario fixes the local level and the entry's set-up ('required', 'needs_repeat', initial 'perch'), then replays events: {'t': minutes, 'detect': confidence} or {'perch': verdict}. After each event: state, number of checks done, progress (%) and, when given, each check's state. Progress is 100 once confirmed. Every scenario runs once for each model in 'models' (the 'confident' limit is the model's rare_min_confidence), unless it names its own 'model'. A detection more than confirm_window_minutes after the entry's first detection starts a new entry.",
+  "models": ["birdnet-2.4", "birdnet-3.0"],
+  "scenarios": [
+    {
+      "name": "confident and observed locally confirms at once",
+      "local": "observed",
+      "events": [
+        {"t": 0, "detect": 0.90, "expect": {"state": "confirmed", "done": 2, "progress": 100,
+          "checks": {"confident": "done", "again": "pending", "perch": "skipped", "local": "done"}}}
+      ]
+    },
+    {
+      "name": "rarely observed locally needs a second acoustic check: Perch",
+      "local": "rare",
+      "events": [
+        {"t": 0, "detect": 0.90, "expect": {"state": "provisional", "done": 1, "progress": 50,
+          "checks": {"confident": "done", "again": "pending", "perch": "skipped", "local": "failed"}}},
+        {"perch": "agree", "expect": {"state": "confirmed", "done": 2, "progress": 100}}
+      ]
+    },
+    {
+      "name": "rarely observed locally: confident, then heard again",
+      "local": "rare",
+      "events": [
+        {"t": 0, "detect": 0.90, "expect": {"state": "provisional", "done": 1, "progress": 50}},
+        {"t": 5, "detect": 0.60, "expect": {"state": "confirmed", "done": 2, "progress": 100}}
+      ]
+    },
+    {
+      "name": "unsure and observed locally waits for one more check",
+      "local": "observed",
+      "events": [
+        {"t": 0, "detect": 0.60, "expect": {"state": "provisional", "done": 1, "progress": 50}},
+        {"perch": "disagree", "expect": {"state": "provisional", "done": 1, "progress": 50,
+          "checks": {"confident": "pending", "again": "pending", "perch": "failed", "local": "done"}}},
+        {"t": 3, "detect": 0.55, "expect": {"state": "confirmed", "done": 2, "progress": 100}}
+      ]
+    },
+    {
+      "name": "unsure and rare: Perch alone is not enough",
+      "local": "rare",
+      "events": [
+        {"t": 0, "detect": 0.60, "expect": {"state": "provisional", "done": 0, "progress": 0}},
+        {"perch": "agree", "expect": {"state": "provisional", "done": 1, "progress": 50}}
+      ]
+    },
+    {
+      "name": "a skipped check never blocks",
+      "local": "skipped:unavailable",
+      "events": [
+        {"t": 0, "detect": 0.90, "expect": {"state": "provisional", "done": 1, "progress": 50,
+          "checks": {"confident": "done", "again": "pending", "perch": "skipped", "local": "skipped"}}},
+        {"perch": "skipped:busy", "expect": {"state": "provisional", "done": 1, "progress": 50}},
+        {"t": 4, "detect": 0.60, "expect": {"state": "confirmed", "done": 2, "progress": 100}}
+      ]
+    },
+    {
+      "name": "heard again exactly at the end of the window still counts",
+      "local": "rare",
+      "events": [
+        {"t": 0, "detect": 0.90, "expect": {"state": "provisional", "done": 1, "progress": 50}},
+        {"t": 15, "detect": 0.60, "expect": {"state": "confirmed", "done": 2, "progress": 100}}
+      ]
+    },
+    {
+      "name": "after the window a detection starts a new entry",
+      "local": "rare",
+      "events": [
+        {"t": 0, "detect": 0.90, "expect": {"state": "provisional", "done": 1, "progress": 50}},
+        {"t": 16, "detect": 0.60, "expect": {"state": "provisional", "done": 0, "progress": 0}}
+      ]
+    },
+    {
+      "name": "sure and common: confirmed only once heard again",
+      "local": "observed",
+      "needs_repeat": true,
+      "events": [
+        {"t": 0, "detect": 0.90, "expect": {"state": "provisional", "done": 2, "progress": 50}},
+        {"t": 6, "detect": 0.80, "expect": {"state": "confirmed", "done": 3, "progress": 100}}
+      ]
+    },
+    {
+      "name": "rescued by the silent check needs three checks",
+      "local": "observed",
+      "required": 3,
+      "perch": "agree",
+      "events": [
+        {"t": 0, "detect": 0.30, "expect": {"state": "provisional", "done": 2, "progress": 67,
+          "checks": {"confident": "pending", "again": "pending", "perch": "done", "local": "done"}}},
+        {"t": 4, "detect": 0.60, "expect": {"state": "confirmed", "done": 3, "progress": 100}}
+      ]
+    },
+    {
+      "name": "Perch disagreeing is kept over a later skip, replaced by a later agreement",
+      "local": "rare",
+      "events": [
+        {"t": 0, "detect": 0.60, "expect": {"state": "provisional", "done": 0, "progress": 0}},
+        {"perch": "disagree", "expect": {"state": "provisional", "done": 0, "progress": 0,
+          "checks": {"confident": "pending", "again": "pending", "perch": "failed", "local": "failed"}}},
+        {"perch": "skipped:busy", "expect": {"state": "provisional", "done": 0, "progress": 0,
+          "checks": {"confident": "pending", "again": "pending", "perch": "failed", "local": "failed"}}},
+        {"perch": "agree", "expect": {"state": "provisional", "done": 1, "progress": 50}}
+      ]
+    },
+    {
+      "name": "companion model: a walk bird confident and plausible this week",
+      "model": "birdnet-3.0",
+      "local": "observed",
+      "events": [
+        {"t": 0, "detect": 0.62, "expect": {"state": "provisional", "done": 1, "progress": 50}},
+        {"t": 3, "detect": 0.81, "expect": {"state": "confirmed", "done": 3, "progress": 100,
+          "checks": {"confident": "done", "again": "done", "perch": "skipped", "local": "done"}}}
+      ]
+    }
+  ]
+}

@@ -1,12 +1,13 @@
 import io
 import json
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 
 import pytest
 from mouflon_population import config, i18n, vintage
 from mouflon_population.birdlog import BirdLog, LoggedDetection
 from mouflon_population.gallery import Gallery
-from mouflon_population.library import Library
+from mouflon_population.library import Library, tile_media_id
 from mouflon_population.mqtt_publisher import Publisher, discovery_messages
 from mouflon_population.rarity import (
     Confirmer,
@@ -244,3 +245,147 @@ def test_organic_edge_is_zero_on_every_border_and_irregular():
 
     depths = {depth(y) for y in range(80, 320, 10)}
     assert max(depths) - min(depths) >= 6
+
+
+def test_tap_to_listen_data_speaker_hint_and_link(library):
+    """MOUL-48, 0.8.0: what the "play the song" script and the legends read."""
+    i18n.configure("fr")
+    library._entries["Turdus merula"]["song_url"] = "https://xeno-canto.org/1"
+    transport = Recorder()
+    gallery = Gallery(Publisher(transport), library, song_player="media_player.salon")
+    last = gallery.enrich({"scientific_name": "Turdus merula", "common_name": "M"})
+    assert last["song_player"] == "media_player.salon"
+    assert last["song_hint"] == "♪ Toucher pour écouter"
+    assert last["song_url"] == "https://xeno-canto.org/1"
+    gallery.show_species(
+        [
+            {"scientific_name": "Turdus merula", "common_name": "M", "count": 1},
+            {"scientific_name": "Streptopelia turtur", "common_name": "T", "count": 1},
+        ],
+        {},
+    )
+    payload = json.loads(transport.last("mouflon/species_today"))
+    assert payload["song_player"] == "media_player.salon"
+    assert payload["song_no_player"].startswith("Aucune enceinte fixe")
+    assert payload["species"][1]["song"] is None
+    assert payload["species"][1]["song_hint"] == "Pas de chant de référence"
+    i18n.configure("en_uk")
+    try:
+        quiet = Gallery(Publisher(Recorder()), library)
+        assert quiet.player()["song_player"] is None
+        assert quiet.extras("Turdus merula")["song_hint"] == "♪ Tap to listen"
+    finally:
+        i18n.configure("fr")
+
+
+def test_song_player_must_be_a_media_player_or_empty(tmp_path):
+    base = {"test_mode": True, "sources": []}
+    assert config.from_dict(base, tmp_path).song_player == ""
+    ok = config.from_dict({**base, "song_player": " media_player.kitchen "}, tmp_path)
+    assert ok.song_player == "media_player.kitchen"
+    for bad in ("light.kitchen", "media_player.Kitchen; rm", "kitchen"):
+        with pytest.raises(config.ConfigError):
+            config.from_dict({**base, "song_player": bad}, tmp_path)
+
+
+def test_tile_folders_hold_the_current_birds_song_only(library, tmp_path):
+    """0.8.0: a tile opens its fixed folder: current song or nothing."""
+    media = tmp_path / "media"
+    lib = Library(library.root, media_dir=media)
+    folder = media / "songs" / "tiles" / "today-1"
+    assert lib.place_tile_song("today-1", "Turdus merula", "Merle noir")
+    assert [p.name for p in folder.iterdir()] == ["Merle noir.mp3"]
+    assert (folder / "Merle noir.mp3").read_bytes() == b"ID3song"
+    # A name cannot escape the folder or hide the file.
+    assert lib.place_tile_song("today-1", "Turdus merula", "../../.x/y")
+    assert [p.name for p in folder.iterdir()] == ["x y.mp3"]
+    # No song for the bird, or no bird: the folder is emptied.
+    assert lib.place_tile_song("today-1", "Streptopelia turtur", "Tourterelle")
+    assert list(folder.iterdir()) == []
+    assert lib.place_tile_song("today-1", "Turdus merula", "Merle noir")
+    assert lib.place_tile_song("today-1", None, "")
+    assert list(folder.iterdir()) == []
+    with pytest.raises(ValueError, match="unknown tile"):
+        lib.place_tile_song("../../etc", "Turdus merula", "Merle noir")
+    assert sorted(p.name for p in media.iterdir()) == ["songs"]
+    # A tile folder that is a link elsewhere is refused, and nothing there is touched.
+    elsewhere = tmp_path / "elsewhere"
+    elsewhere.mkdir()
+    (elsewhere / "keep.mp3").write_bytes(b"other")
+    (media / "songs" / "tiles" / "today-2").symlink_to(elsewhere)
+    assert not lib.place_tile_song("today-2", "Turdus merula", "Merle noir")
+    assert [p.name for p in elsewhere.iterdir()] == ["keep.mp3"]
+
+
+def test_gallery_fills_the_tile_folders(library, tmp_path):
+    media = tmp_path / "media"
+    lib = Library(library.root, media_dir=media)
+    gallery = Gallery(Publisher(Recorder()), lib)
+    gallery.enrich({"scientific_name": "Turdus merula", "common_name": "Merle noir"})
+    gallery.show_last("Turdus merula")
+    gallery.show_species(
+        [
+            {"scientific_name": "Streptopelia turtur", "common_name": "T", "count": 1},
+            {"scientific_name": "Turdus merula", "common_name": "Merle", "count": 1},
+        ],
+        {},
+    )
+    tiles = media / "songs" / "tiles"
+    found = {p.parent.name: p.name for p in tiles.rglob("*.mp3") if p.is_file()}
+    assert found == {"last-bird": "Merle noir.mp3", "today-2": "Merle.mp3"}
+    assert sorted(p.name for p in tiles.iterdir()) == [
+        "last-bird",
+        *(f"today-{n}" for n in range(1, 7)),
+    ]
+    gallery.show_species([], {})
+    assert {p.parent.name for p in tiles.rglob("*.mp3")} == {"last-bird"}
+
+
+def test_dashboard_taps_play_on_this_device_and_long_press_opens_details():
+    from urllib.parse import unquote
+
+    import yaml
+
+    root = Path(__file__).resolve().parents[2]
+    scripts = yaml.safe_load((root / "docs/home-assistant/scripts.yaml").read_text())
+    assert {"mouflon_play_song", "mouflon_play_last_bird", "mouflon_play_today"} <= set(
+        scripts
+    )
+    play = scripts["mouflon_play_song"]
+    assert set(play["fields"]) == {"slot", "player"}
+    text = json.dumps(play)
+    assert "song_player" in text
+    assert "media_player.play_media" in text
+    assert "REPLACE_ME" not in text
+    raw = (root / "docs/home-assistant/birds-dashboard.yaml").read_text()
+    assert "browser_mod" not in raw
+    dashboard = yaml.safe_load(raw)
+    found = {}
+
+    def walk(node):
+        if isinstance(node, dict):
+            entity = node.get("entity", "")
+            if node.get("type") == "picture-entity" and entity.endswith("_drawing"):
+                found[entity] = node
+            for value in node.values():
+                walk(value)
+        elif isinstance(node, list):
+            for value in node:
+                walk(value)
+
+    walk(dashboard)
+    assert len(found) == 7
+    for entity, card in found.items():
+        tap = card["tap_action"]
+        assert tap["action"] == "navigate"
+        assert card["hold_action"]["action"] == "more-info"
+        # Home Assistant's own media panel, "this device" player ("browser"),
+        # one encoded path segment: type "" (a folder), then the media-source id.
+        prefix = "/media-browser/browser/"
+        assert tap["navigation_path"].startswith(prefix)
+        segment = tap["navigation_path"][len(prefix) :]
+        assert "/" not in segment
+        tile = (
+            "last-bird" if "last_bird" in entity else f"today-{entity.split('_')[-2]}"
+        )
+        assert unquote(segment) == "," + tile_media_id(tile)

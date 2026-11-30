@@ -358,8 +358,9 @@ class Publisher:
         payload = {"event_type": "rare_bird", **detection, "demo": demo}
         self._send(Message(RARE_TOPIC, json.dumps(payload), False))
 
-    def species_today(self, species: list[dict]) -> None:
-        self._send(Message(SPECIES_TODAY_TOPIC, json.dumps({"species": species}), True))
+    def species_today(self, species: list[dict], extra: dict | None = None) -> None:
+        payload = {"species": species, **(extra or {})}
+        self._send(Message(SPECIES_TODAY_TOPIC, json.dumps(payload), True))
 
     def image(self, object_id: str, data: bytes) -> None:
         self._send(Message(f"{IMAGE_TOPIC}/{object_id}", data, True))

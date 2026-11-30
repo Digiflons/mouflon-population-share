@@ -2,7 +2,7 @@
 # no image is published anywhere. Passwords are typed by the owner in the App's
 # Configuration tab and stored by Home Assistant, never in this repository.
 name: Mouflon Population
-version: "0.7.0"
+version: "0.8.1"
 slug: mouflon_population
 description: Recognises bird songs with BirdNET. Local only, no audio kept.
 arch:
@@ -70,6 +70,7 @@ options:
   screen_size: 480x800
   screen_refresh_minutes: 10
   screen_view: collage
+  song_player: ""
 schema:
   test_mode: bool
   demo_mode: bool
@@ -107,3 +108,4 @@ schema:
   screen_size: match(^\d{3,4}x\d{3,4}$)
   screen_refresh_minutes: int(1,1440)
   screen_view: list(collage|alternate)
+  song_player: str?

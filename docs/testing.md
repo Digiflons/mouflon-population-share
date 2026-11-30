@@ -66,7 +66,7 @@ Measurements (workflow "Cross-check data", 2026-11-23):
 
 Perch logits on the test recording (x86): birds really present 9.2–12.9; two doubtful BirdNET detections 8.3 and 6.2; quiet and loud white noise top out at 7.2 and 6.5. With the calibrated score, every 0.20–0.50 detection of a bird really present would be rescued by the silent check, and both doubtful ones dropped.
 
-CI result: Lint, Tests and App image (with the end-to-end test) pass.
+CI result: recorded in an internal work file, not included in this copy.
 
 ## Pre-sharing inspection — 0.6.1 (2026-11-23)
 
@@ -98,6 +98,21 @@ New tests (`tests/mouflon/test_analytics_screen.py`):
   - the gallery refreshes the screen at most every 10 minutes;
 - discovery announces the export button and both screen image entities;
 - the screen size setting is validated.
+
+## Reference songs and tap to listen — MOUL-48 (2026-11-28, version 0.8.0)
+
+Offline tests, no network (`tests/illustrations/test_songs.py`, `tests/mouflon/test_library.py`):
+- licences: CC0, CC BY, CC BY-SA, CC BY-NC, CC BY-NC-SA accepted, ND and unknown refused; CC0/BY/BY-SA flagged "open";
+- the choice: quality first, then open licence, then Western Europe, then a song, then fewest background species; hidden (restricted) files and clips under 6 s are never chosen;
+- the xeno-canto API v3 query uses tags only (`gen:`, `sp:`, `grp:`, `q:`, `len:`, `area:`) and sends the key only as a parameter to `xeno-canto.org`;
+- the key never appears in the step's output, report, manifest or error reasons; without a key, no request is made;
+- one credited clip per species, missing and failed species reported apart, the downloaded original deleted;
+- the loudest-window search finds the bird after a long silence;
+- `install.py` refuses an ND song, ignores species outside the library, keeps the xeno-canto link; every bundled song is credited, linked, not ND and under 200 KB, and every file in `app/library/songs/` is in the catalogue;
+- the App publishes the speaker, the localised "tap to listen" / "no reference song" hints and the "no speaker" text (French and English); the speaker setting accepts only a `media_player.` id or nothing;
+- the reference dashboard: all seven Gallery drawings run `script.mouflon_play_song` with the right slot on tap and open details on long press; the scripts file has the new script and the two wrappers, and no `REPLACE_ME`.
+
+Manual run: the "Bird illustrations" workflow with step `songs`.
 
 ## Bird library, rarity and songs — MOUL-42/45/47/48 (2026-11-22, version 0.2.0)
 

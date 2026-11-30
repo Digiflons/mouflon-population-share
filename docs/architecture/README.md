@@ -1,7 +1,7 @@
 # Architecture — Mouflon Population
 
 Status: **approved by the owner on 2026-11-21** (sprint zero "takeover + architecture" closed). Updated the same day with the owner's answers and the facts from the owner's Home Assistant. Jira: epic MOUL-4. Changes from now on need an architecture decision recorded in a work file.
-Owner: architect. Threat model: [`../security.md`](../security.md). Work files are internal and not included in this copy (see [`../work/README.md`](../work/README.md)).
+Owner: architect. Threat model: [`../security.md`](../security.md). Work file: [`../work/2026-11-21-takeover-and-architecture.md`](../work/2026-11-21-takeover-and-architecture.md).
 
 Nothing in this page is built yet. It describes what we propose to build next, so the owner can say yes, no or "change this" before any code is written.
 
@@ -176,7 +176,7 @@ flowchart TB
 
 ### 3.6 Fitting on the Raspberry Pi
 
-**Target hardware:** a **Raspberry Pi** running Home Assistant OS, with enough memory for Home Assistant, its other Apps and the budget below.
+**Target hardware:** a **Raspberry Pi** running Home Assistant OS; a recent model with plenty of memory is comfortable for this job.
 
 | Item | Budget we design for | Why |
 |---|---|---|
@@ -189,7 +189,7 @@ Which BirdNET model:
 | Model | Size | Runs with | Licence | Fit for the Raspberry Pi |
 |---|---|---|---|---|
 | **BirdNET 2.4, TFLite FP16 (chosen to start)** | tens of MB | LiteRT (small, no full TensorFlow) | CC BY-NC-SA 4.0, non-commercial: **OK, the owner confirmed personal non-commercial use** | Light, proven on Raspberry Pis |
-| BirdNET 3.0, ONNX FP32 (upstream default) | ~345 MB | ONNX Runtime (has arm64 builds) | Apache 2.0 + acceptable use policy | Fits on a Raspberry Pi with enough memory; newer and likely more accurate but ~3× heavier — candidate after the benchmark |
+| BirdNET 3.0, ONNX FP32 (upstream default) | ~345 MB | ONNX Runtime (has arm64 builds) | Apache 2.0 + acceptable use policy | Fits on a Pi with 8 GB; newer and likely more accurate but ~3× heavier — candidate after the benchmark |
 | Perch v2 (`birdnet` library) | ~380 MB | TensorFlow ≥ 2.20 | Apache 2.0 | Not usable: the image must not contain TensorFlow |
 | **Perch v2, ONNX FP32 no-DFT (second opinion since 0.7.0, §11)** | 413 MB | ONNX Runtime (already in the image) | Apache 2.0 | +0.56–0.59 GB memory once loaded; run only for birds in confirmation |
 
@@ -226,6 +226,8 @@ The owner confirmed (2026-11-21) that Mouflon Population stays a **personal, non
 - **No Cloudflare (confirmed by the owner, 2026-11-21).** This project does not use Cloudflare for now: everything runs locally on the Pi. When the owner wants to look at the detections away from home, the owner uses the **existing Home Assistant Cloud** remote access, which shows the same Home Assistant dashboard and Detections page behind the owner's Home Assistant login. The project adds no new cloud service, and sound never goes through it (there is none to send: no audio is kept).
 
 Stack for this product: Python 3.13 (upstream code), ffmpeg, LiteRT / ONNX Runtime, SQLite, MQTT, Home Assistant App packaging (Docker, arm64).
+
+- **Exception: the iOS companion (owner's decision 2026-11-28, MOUL-63, §12).** The owner-only iPhone app is Swift/SwiftUI, and only its walk journal syncs to the owner's Cloudflare (Worker + private R2, end-to-end encrypted). The garden App above is unchanged: Python, offline, no Cloudflare.
 
 ## 4. The App's inside (as built, version 0.1.0)
 
@@ -297,7 +299,7 @@ flowchart LR
 
 The reference Home Assistant dashboard is in `docs/home-assistant/` (see `docs/install.md`).
 
-**Installing on the Pi.** The repository **stays private (owner's decision, 2026-11-21)**. Home Assistant reads it with a **fine-grained, read-only GitHub token that the owner creates and pastes themselves**. The token is limited to this repository, with *Contents: read-only* and an expiry date. The repository address the owner adds in Home Assistant has the form `https://x-access-token:<TOKEN>@github.com/<OWNER>/<REPOSITORY>#staging`, where `<OWNER>/<REPOSITORY>` is the repository's address on GitHub and `<TOKEN>` is a placeholder (the form without `x-access-token:` failed on the real Home Assistant); the `#staging` part keeps it on the staging branch. The steps are in `docs/install.md`. The Supervisor then builds the image on the Pi from `app/Dockerfile`, and nothing is published to any registry.
+**Installing on the Pi.** The repository **stays private (owner's decision, 2026-11-21)**. Home Assistant reads it with a **fine-grained, read-only GitHub token that the owner creates and pastes themselves**. The token is limited to this repository, with *Contents: read-only* and an expiry date. The repository address the owner adds in Home Assistant has the form `https://x-access-token:<TOKEN>@github.com/<OWNER>/<REPOSITORY>#staging`, where `<TOKEN>` is a placeholder (the form without `x-access-token:` failed on the real Home Assistant); the `#staging` part keeps it on the staging branch. The steps are in `docs/install.md`. The Supervisor then builds the image on the Pi from `app/Dockerfile`, and nothing is published to any registry.
 
 ## 5. Questions for the owner
 
@@ -327,7 +329,7 @@ The reference Home Assistant dashboard is in `docs/home-assistant/` (see `docs/i
 
 Project **MOUL** (). Epics: MOUL-4 Architecture sign-off, MOUL-5 Slim Pi App image, MOUL-6 Audio intake, MOUL-7 Detections into Home Assistant, MOUL-8 Detections page and screen, MOUL-9 Test environments, MOUL-10 Cleanup. Key stories: MOUL-11 open questions, MOUL-12 model benchmark, MOUL-13 audio source decision, MOUL-37 battery-camera proof of concept, MOUL-14 security finding H1, MOUL-23 Mosquitto.
 
-## 7. Illustrated bird library, rarity and reference songs (epic MOUL-42, MOUL-47, MOUL-48; version 0.2.0)
+## 7. Illustrated bird library, rarity and reference songs (epic MOUL-42, MOUL-47, MOUL-48; version 0.2.0, songs since 0.8.0)
 
 Every bird is shown with a 19th-century hand-coloured plate, tagged by rarity, and can play a **reference song of its species**. Everything is prepared in GitHub Actions and bundled in the App: **the Pi never fetches anything from the internet**.
 
@@ -339,22 +341,27 @@ flowchart LR
     cache[("Plate cache<br/>from earlier runs")] -. "reused if checksum matches" .-> commons
     commons -- "busy: retry with backoff,<br/>else 'failed, retry later'" --> build["Clean crops (crops.json),<br/>paper tone kept, HA + e-ink sizes,<br/>contact sheet + coverage"]
     build -- "saved even when the run<br/>stops 15 min before its limit" --> review[("library-build branch<br/>build/ + demo-pack/")]
-    geo --> xc["xeno-canto<br/>reference songs (CC BY / BY-SA / BY-NC)"]
-    xc --> clips["15 s clips, normalised"]
+    libsp["Installed library's species<br/>(songs-only run)"] --> xc["xeno-canto API v3 (owner's key)<br/>reference songs: CC0 / BY / BY-SA,<br/>BY-NC(-SA) for the garden only, never ND"]
+    geo --> xc
+    xc --> clips["loudest 12 s, normalised,<br/>mono MP3 + credits manifest"]
+    clips --> songsrev[("library-build branch<br/>songs/")]
   end
   review -- "install.py after the owner's approval<br/>(full build; demo pack only fills gaps)" --> lib[("app/library/<br/>catalogue.json, images/, songs/")]
-  clips --> lib
+  songsrev -- "install.py --songs" --> lib
   lib --> app["App on the Pi"]
   app -- "image entities over MQTT" --> ha["Home Assistant<br/>serves the drawings itself"]
   app -- "copies songs to /media/mouflon_population" --> media["HA media folder"]
-  media -- "media_player.play_media (scripts)" --> speaker["Chosen speaker"]
+  app -- "current song of each tile<br/>songs/tiles/last-bird, today-1..6" --> media
+  tap["Tap a drawing on the dashboard<br/>(phone or tablet)"] -- "navigate: HA media page,<br/>'this device' player" --> media
+  media -- "signed-in, signed link" --> device["Plays on the device<br/>showing the dashboard"]
+  script["Optional: script.mouflon_play_song<br/>(buttons, automations)"] -. "media_player.play_media" .-> speaker["Fixed speaker<br/>(song_player, empty by default)"]
   app -- "rarity tags, rare_bird event" --> ha
 ```
 
 **Sources and licences (security engineer).**
 - Plates: Naumann, *Naturgeschichte der Vögel Mitteleuropas* (1896–1905), from the Commons originals. Only files with a public-domain tag are used, and re-hosted NC scans are excluded. Dresser, *A History of the Birds of Europe*, is the fallback (Commons category "A history of the birds of Europe", PD scans).
 - IUCN categories: Wikidata property P141 (CC0), not IUCN data files.
-- Songs: xeno-canto, CC BY or BY-SA preferred, BY-NC(-SA) accepted for this personal project. ND licences are excluded because the clips are trimmed and normalised. Attribution is kept per clip.
+- Songs: xeno-canto (API v3, 0.8.0). CC0, CC BY or BY-SA preferred; CC BY-NC(-SA) accepted for this personal, non-commercial garden App only. ND licences and unknown licences are excluded because the clips are trimmed and normalised; `install.py` refuses them too. Recordist, XC number, licence and link are kept per clip. The shareable copy of the library and the iOS companion keep only CC0/BY/BY-SA songs (`ios/scripts/store_licences.py` removes the others from any copied library).
 
 **Where things live (architect decision).**
 - **Resilient full build (MOUL-43, 2026-11-22).** Wikimedia throttles bulk downloads.
@@ -363,7 +370,7 @@ flowchart LR
   - The full build stops fetching **15 minutes before the job's time limit**, then builds the contact sheet and coverage report from what it has, and saves them on `library-build`. Species it did not reach are listed as "not attempted (time limit)".
   - Downloaded plates are kept in the workflow's cache, so the next run only fetches what is not there yet. A cached plate is reused only if its checksum is unchanged and Commons still serves the same original (same SHA-1).
 - Originals stay out of git. They are re-fetchable from the manifest (Commons URL + checksum) and kept as a workflow artifact for review (90 days). A long-term archive in the owner's cloud drive is possible later, with the owner's yes.
-- The small Home Assistant renditions (~480 px), the 15-second clips and `catalogue.json` are committed in `app/library/`, because the App image must contain them.
+- The small Home Assistant renditions (~480 px), the 12-second clips and `catalogue.json` are committed in `app/library/`, because the App image must contain them.
 - E-ink renditions (480×800) are produced by the same pipeline. They will be stored when the frame hardware is chosen (MOUL-46).
 - The development sandbox cannot download workflow artifacts, so the `save-for-review` job commits each build to the separate `library-build` branch (owner's decision, 2026-11-22), and the team installs from there.
 - **Full library in the App (0.6.0, owner's approval 2026-11-23).** `install.py` installs `library-build/build/` and replaces the demo starter pack. `--extra library-build/demo-pack` only fills species the full build has no drawing for (the demo mode's hoopoe, not on the regional list); full-build drawings always win. A plate that shows several species is bundled only with a reviewed box in `crops.json` for that exact Commons file: 33 such plates got one (18 boxes on the right bird, 15 whole plates where the birds overlap or look alike). About 6 MB of drawings for 164 species are bundled; the Pi's storage is not a constraint.
@@ -372,8 +379,8 @@ flowchart LR
 - Home Assistant does not let an MQTT sensor set its own picture (`entity_picture` is blocked in MQTT attributes). Instead the App publishes each drawing as an **MQTT image entity**: `image.mouflon_population_last_bird_drawing`, plus `image.mouflon_population_today_1_drawing` … `today_6_drawing` for the six most recent species of the day. Home Assistant serves these images itself, behind its login, also through Home Assistant Cloud; there is no extra port and no file access.
 - The dashboard shows each image with a `picture-entity` card **without `aspect_ratio`**, so Home Assistant never crops the plate: one vertical stack per bird (drawing, then a centred text-only legend), hero 18 columns, daily tiles 12 (three per row), gallery section `column_span: 3` (owner's layout, 0.5.3).
 - **Aged paper and organic edge (0.5.3):** the App prints every drawing on a taupe paper before publishing it (`vintage.py`, Pillow only, cached per species): the plate's own paper becomes the taupe, the plate bleeds outwards in a soft blur of its own colours, and an irregular, feathered edge dissolves it into the paper. No white, no straight edge, no visible oval. The bundled files in `app/library/images/` stay plain crops; the style is applied at run time, so the full library gets it too.
-- `sensor.mouflon_population_species_today` has a `species` attribute: up to 30 items, most recent first, reset at midnight. Each item holds `common_name`, `scientific_name`, `count`, `last_heard`, `image` (the slot's image entity id, or null), `credit`, `song`, `song_credit`, `iucn` and `rarity`.
-- The last-bird sensor carries `credit`, `image` (the image entity id), `song` and `rarity`.
+- `sensor.mouflon_population_species_today` has a `species` attribute: up to 30 items, most recent first, reset at midnight. Each item holds `common_name`, `scientific_name`, `count`, `last_heard`, `image` (the slot's image entity id, or null), `credit`, `song`, `song_credit`, `song_url`, `song_hint`, `iucn` and `rarity`. Since 0.8.0 the sensor also carries `song_player` and `song_no_player` (for the optional fixed-speaker script).
+- The last-bird sensor carries `credit`, `image` (the image entity id), `song`, `song_credit`, `song_url`, `song_hint`, `song_player`, `song_no_player` and `rarity`.
 - Slots without a drawing get a "Gravure à venir" card ("Drawing to come" in English, from `i18n.py`), drawn by the App on the same taupe paper (0.5.3; it replaced a bundled English picture).
 
 **Rarity (MOUL-47), computed on the Pi.**
@@ -384,9 +391,12 @@ flowchart LR
 - Each tag has a label, a short label (for the future e-ink cartouche), an icon and a colour. The dashboard shows them as Mushroom chips.
 - Test mode has no rarity (foreign recording). Demo mode produces occasional, clearly marked demo rarities.
 
-**Songs (MOUL-48).** These are **reference recordings of the species, never sound from the garden cameras** (the firm no-audio rule is unchanged).
-- The App copies the bundled clips to Home Assistant's media folder (`/media/mouflon_population/songs/`, App permission `media:rw`). It writes nothing else there and reads nothing.
-- Tapping a drawing opens its details (owner's layout, 0.5.3). The two scripts in `docs/home-assistant/scripts.yaml` still play a song on a speaker the owner chooses, from any button or automation.
+**Songs (MOUL-48, songs bundled since 0.8.0).** These are **reference recordings of the species, never sound from the garden cameras** (the firm no-audio rule is unchanged).
+- **Fetching (GitHub Actions only).** The "Bird illustrations" workflow's `songs` run (manual, about 15 minutes; also the step a push to `staging` runs while `tools/illustrations/STEP` says `songs`) takes the species of the installed library and asks xeno-canto's API v3 for one recording per species (`tools/illustrations/songs.py`), with the owner's `XENO_CANTO_API_KEY` secret. Searches, in order until one gives a usable recording: songs of quality A in Europe, any sound of quality A in Europe, quality B in Europe, quality A anywhere (and the same under xeno-canto's name where its genus differs, for example the jackdaw). Choice, in order: quality; a typical sound (a song, then a plain call, then a flight or alarm call; night-migration calls, begging calls and wing noise last); open licence (CC0/BY/BY-SA) before non-commercial; Western Europe before the rest of Europe; fewest other species in the background; 10–90 s long. At most four searches per species name, about one request per second, busy answers retried with backoff and Retry-After (the same client as the plates). The run keeps the loudest 12 seconds of the recording, normalises its loudness (EBU R128, −16 LUFS), adds short fades and saves a 48 kbit/s mono MP3 (about 70 KB); the full original is deleted straight away. The `save-songs` job commits the clips, the credits manifest and a coverage report to `library-build/songs/`.
+- **Installing.** `install.py <build> --extra <demo pack> --songs <songs build>` copies the clips into `app/library/songs/` and adds `song`, `song_credit` ("Recordist, xeno-canto XC123, CC BY-SA 4.0"), `song_url` (the recording's xeno-canto page) and `song_licence_url` to `catalogue.json`. The manifest and coverage report go to `docs/illustrations/`.
+- The App copies the bundled clips to Home Assistant's media folder (`/media/mouflon_population/songs/`, App permission `media:rw`). It also keeps one folder per Gallery tile (`songs/tiles/last-bird`, `today-1` … `today-6`) holding a copy of that tile's current song, named after the bird in the App's language, and removes the previous `.mp3` from that folder when the bird changes. It writes nothing else there, reads only its own song files there (to skip unchanged ones) and refuses a tile folder that is a link elsewhere.
+- **Tap to listen (0.8.0; owner's decision 2026-11-28: the song plays on the device showing the dashboard).** Lovelace actions cannot be templated, so each tile gets a **fixed folder** whose content follows the tile's bird (above). A drawing's `tap_action` is `navigate` to Home Assistant's own media page for that folder with the built-in **"this device"** player: `/media-browser/browser/` + the URL-encoded `,media-source://media_source/local/mouflon_population/songs/tiles/<tile>` (folder type empty, then the id). One tap on the bird's name there makes the frontend resolve the media source over its signed-in connection and play the signed link in its bottom player, on that phone, tablet or computer, also through Home Assistant Cloud. Leaving the page stops the 12-second clip. A long press opens the details. Options weighed with security: (a) Home Assistant's media page, chosen: built in, no new dependency, nothing public; (b) browser_mod (HACS), refused: a third-party component that can act on every browser showing Home Assistant; (c) our own HTML5 audio card, deferred: one tap less, but a frontend file served publicly from `/local/`, a frontend resource to register, and some mobile browsers may refuse to play after the asynchronous sign-in lookup; it needs a device test and the owner's yes. The App itself never plays anything and gets no new Home Assistant permission. Each bird also carries `song_hint` ("♪ Toucher pour écouter" / "♪ Tap to listen", or "no reference song"), shown under the drawing, and `song_url`.
+- **Optional fixed speaker.** `script.mouflon_play_song` (slot 0 = last bird, 1–6 = today's tiles; `docs/home-assistant/scripts.yaml`) plays the species' `song` with `media_player.play_media` on the App's **"Fixed speaker for songs"** option (`song_player`, empty by default, published on the last-bird and species-today sensors) or the script's `player` field. With neither, it shows a notification in the App's language explaining both ways. It is for buttons and automations; the dashboard does not use it. `mouflon_play_last_bird` and `mouflon_play_today` remain as wrappers.
 - Playing in the browser itself would need an extra frontend card (for example browser_mod); that needs the owner's yes.
 
 **Carousel card (assessment, pending the owner's yes).** Mushroom has no carousel. The best-maintained candidate found is "Simple Swipe Card" (HACS, active in 2025–2026). The older "swipe-card" is less maintained. A frontend card runs in the browser with the logged-in user's rights, so the security engineer asks to pin a release, read its changelog before each update, and install only from HACS. Until then, six static tiles stand in.
@@ -423,17 +433,56 @@ flowchart LR
   end
 ```
 
-### 8.0 A separate display device (MOUL-58, design constraint only)
+### 8.0 A separate display device (MOUL-58)
 
-The owner plans to dedicate a second Raspberry Pi (model not yet known) to driving the screen: first the interim tablet display, later the e-ink frame. It is separate from the Home Assistant Pi. The design stays compatible with that:
+The owner dedicates a second Raspberry Pi, the **screen Pi**, to driving the screen: an ordinary HDMI screen first, the colour e-ink frame later. It is separate from the Home Assistant Pi. The design rules, unchanged since they were set:
 - The display device **pulls** the current page; nothing pushes to it. The page is `image.mouflon_population_screen`, which Home Assistant already serves over the home network, behind its own login.
-- **Read-only.** The device needs only to read one image, so it should use a dedicated non-administrator Home Assistant user. The App itself opens no port and gains none for this.
+- **Read-only.** The device needs only to read one image, so it uses a dedicated non-administrator Home Assistant user. The App itself opens no port and gains none for this.
 - The renderer is device-agnostic: size is a setting, e-ink colours are applied at render time, and the refresh is slow, so a small device can simply fetch a PNG every few minutes.
-- Nothing is built for that device until its model is known.
+
+What is built on it is in §8.2.
 
 ### 8.1 Language (0.5.0)
 
 **Decision (owner, 2026-11-22; extended 2026-11-28):** the App's user interface and bird names are bilingual (French by default, English available through the `language` setting). All documentation, the changelog, the App documentation tab, comments, logs and commit messages are in English. Quoted French strings in the docs are UI examples. `language` defaults to `fr`; it selects BirdNET's bird names, and any other choice shows the rest in English. All user-facing text lives in `i18n.py`: entity names, source statuses, rarity labels, confirmation steps and the screen's words. Entity ids are pinned with `default_entity_id` in MQTT discovery (Home Assistant 2025.10 or later), so dashboards and automations keep working whatever the language. Machine states that dashboards test (`provisional`, `confirmed`, `withdrawn`) stay as codes; the dashboard shows French words for them. Logs and developer docs stay in English.
+
+### 8.2 The screen Pi (MOUL-58, version 0.1.0)
+
+**Decision (owner, 2026-11-28):** a small Raspberry Pi (1 GB RAM, 2.4 GHz-only Wi-Fi) becomes the screen Pi. An ordinary HDMI screen is used for testing; the e-ink frame comes later and must plug in without other changes. Owner's guide: [`../install-screen-pi.md`](../install-screen-pi.md). Code: [`screen_pi/`](../../screen_pi/README.md). Threats: [security §4](../security.md#4-screen-pi-moul-58-threat-model-and-review-2026-11-28).
+
+```mermaid
+flowchart LR
+  subgraph HAPi["Home Assistant Pi (unchanged, no new port)"]
+    app["Mouflon Population App<br/>renders the screen page"] -- "MQTT image" --> ha["Home Assistant<br/>image.mouflon_population_screen"]
+  end
+  subgraph SPi["Screen Pi — Raspberry Pi OS Lite, no desktop"]
+    loop["mouflon_screen<br/>(unprivileged user, systemd watchdog)"]
+    cred[("Token file<br/>root-only, handed over<br/>as a systemd credential")]
+    compose["Fit portrait page<br/>into the screen<br/>taupe paper margins"]
+    offline["Offline page<br/>'Écran hors ligne'"]
+    backend{{"Display backend"}}
+    hdmi["hdmi: Linux framebuffer"]
+    eink["e-ink: later plug-in"]
+  end
+  screen["HDMI screen"]
+  cred --> loop
+  loop -- "GET state every minute,<br/>GET image when it changed<br/>(home network only,<br/>non-admin user's token)" --> ha
+  loop --> compose --> backend
+  loop -- "Home Assistant unreachable" --> offline --> backend
+  backend --> hdmi --> screen
+  backend -.-> eink
+```
+
+- **Pull, read-only.** Two `GET` requests through Home Assistant's REST API with a long-lived token of a dedicated **non-administrator** user: `/api/states/<entity>` every `check_seconds` (default 60; the state of an image entity changes whenever the image does) and `/api/image_proxy/<entity>` when the state changed or every `refresh_minutes` (default 5). The token travels only in the `Authorization` header, never in a URL; redirects and environment proxies are refused, so it can never be forwarded elsewhere. The garden App and the Home Assistant Pi are unchanged.
+- **Showing it.** Pillow fits the portrait page into the screen, centred, with margins in the App's taupe paper colour, and writes it straight into the Linux framebuffer (16, 24 or 32 bits per pixel). No desktop, no window system, no browser: the program stays under 100 MB of RAM (measured peak about 80 MB with a 1200 × 1600 page on a 1920 × 1080 screen; the service is capped at 300 MB). A frame is redrawn only when it differs from the one on screen, so nothing flickers and there is no animation.
+- **Offline.** When Home Assistant fails, the last page stays for `offline_after_minutes` (default 10; at once if nothing was shown yet), then a calm, static page says "Écran hors ligne" (French by default) or "Screen offline" (`language = "en"`), with the reason (no answer, token refused, image missing or not published) and the time it started. Retries back off from 30 seconds to 5 minutes.
+- **Display backends.** Each has `size()` and `show(frame)` and is registered by name; `hdmi` and `file` (a PNG, for trying on a computer) exist. The e-ink frame becomes one more backend; for a portrait panel, the page fits without margins.
+- **Dependencies.** Python and Pillow from Raspberry Pi OS (`python3`, `python3-pil`), so the system's automatic security updates cover them. Nothing from PyPI; no other library.
+- **Operating system.** Raspberry Pi OS Lite **64-bit** (the board supports it); the program also runs on 32-bit. One installer script, run once over SSH, sets up everything below and is safe to run again.
+- **Service.** systemd unit `mouflon-screen.service`: dedicated system user without a shell, `Type=notify` with a 120-second watchdog and `Restart=always`; heavily sandboxed (read-only system, no capabilities, only `/dev/fb0` as a device, `IPAddressDeny=any` with only private, link-local and loopback ranges allowed). The token file `/etc/mouflon-screen/token` is root-only (mode 600) and reaches the service through `LoadCredential`. The system's hardware watchdog restarts the Pi if it freezes.
+- **SD card.** Logs in RAM (journald `Storage=volatile`), no swap file, and the program writes nothing to disk. A read-only root (overlay) was considered and **not** used: it would undo every automatic security update at each restart. Logs in RAM are the simple, effective part.
+- **Network.** nftables drops every inbound connection except SSH (key-only) plus the replies DHCP and mDNS need; SSH can be turned off with `--disable-ssh`. Outbound: Home Assistant on the home network, plus the system's own update and time servers. No cloud, no telemetry.
+- **Updates.** `unattended-upgrades` daily for Debian, Debian security and Raspberry Pi archives, with an automatic restart at 04:30 when needed.
 
 ## 9. Analytics table (MOUL-51, version 0.3.0)
 
@@ -489,7 +538,7 @@ The delay of the camera stream itself cannot be seen from inside the App. It wil
 
 ## 11. Confirmation cross-checks: Perch second opinion and Belgian observation statistics (MOUL-54, MOUL-55; version 0.7.0)
 
-Epic MOUL-59. Approved by the owner on 2026-11-22, built in 0.7.0. The design notes and the options compared are kept in the team's internal work file (see `docs/work/README.md`); the lasting decisions are recorded here.
+Epic MOUL-59. Approved by the owner on 2026-11-22, built in 0.7.0. Design details and the options compared are in an internal work file, not included in this copy.
 
 **Score bands (owner's decision, 2026-11-23, 19:00).** All four limits are App options with French labels.
 
@@ -590,3 +639,20 @@ Perch runs only for birds in confirmation, so the average processor cost stays s
 - `note` (why a check failed or was skipped).
 
 The reference dashboard lists the four checks under the loading bar. Demo mode shows them with the real tracker: Perch busy, then agreeing (confirmed) or disagreeing (withdrawn).
+
+## 12. iOS companion app (epic MOUL-63; approved 2026-11-28)
+
+**Status: Sprint 0 closed, architecture approved by the owner on 2026-11-28.** Full decision record: [`ios-companion.md`](ios-companion.md). Threat model: [`../security.md`](../security.md) §3. Work file: [`../work/2026-11-28-ios-companion.md`](../work/2026-11-28-ios-companion.md).
+
+- An owner-only iPhone app (Swift/SwiftUI, TestFlight) that recognises birds on walks, offline, with **BirdNET 3.0** (Apache 2.0, score limits per model) and the **same confirmation rule** as the garden App, and keeps a vintage walk journal.
+- **Shared with the Pi:** the bird library, the Belgian GBIF weekly table and Perch aliases (all staying in `app/`), and the confirmation spec in `shared/confirmation/` (thresholds and fixtures), **tested on both sides**: `tests/mouflon/test_shared_spec.py` and `ios/MouflonCore/Tests`.
+- **For the shared spec, the Pi's rules became pure functions** with unchanged behaviour: `rarity.confirmation_band` (the bands of §11), `rarity.silent_check_outcome` and `second_opinion.perch_score`.
+- **Garden rules unchanged:** the phone's microphone is analysed during a walk only, in memory, and **nothing audio is ever kept**; Cloudflare is used only for the companion's encrypted journal sync.
+
+```mermaid
+flowchart LR
+  shared[("shared/confirmation<br/>+ app/library, app/crosscheck")] --> pi["Garden App (Pi)<br/>Python"]
+  shared --> ios["iOS companion<br/>Swift (MouflonCore)"]
+  pi -. "same fixtures" .- ios
+  ios -- "journal, encrypted" --> cf["Owner's Cloudflare<br/>(companion only)"]
+```

@@ -1,0 +1,37 @@
+{
+  "version": 2,
+  "about": "Every limit of the shared confirmation rule. 'shared' limits do not depend on the acoustic model. 'models' holds the score limits of each BirdNET model: the garden App uses birdnet-2.4, the iOS companion birdnet-3.0. A 'provisional' model's limits are a starting point, to be calibrated from data (see spec.md).",
+  "defaults": {
+    "garden": "birdnet-2.4",
+    "companion": "birdnet-3.0"
+  },
+  "shared": {
+    "perch_agreement": 0.70,
+    "perch_logit_offset": 8.0,
+    "confirm_window_minutes": 15,
+    "required_checks": 2,
+    "required_checks_rescued": 3,
+    "common_confirm_twice": true,
+    "local_min_records": 30,
+    "local_min_share": 0.0001,
+    "weeks": 48,
+    "rare_garden_days": 3,
+    "regional_threshold": 0.10
+  },
+  "models": {
+    "birdnet-2.4": {
+      "status": "calibrated",
+      "silent_check_min": 0.20,
+      "min_confidence": 0.50,
+      "second_opinion_threshold": 0.75,
+      "rare_min_confidence": 0.75
+    },
+    "birdnet-3.0": {
+      "status": "provisional",
+      "silent_check_min": 0.20,
+      "min_confidence": 0.50,
+      "second_opinion_threshold": 0.75,
+      "rare_min_confidence": 0.75
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "about": "BirdNET's 48-week calendar: four 'weeks' per month, week = (month - 1) * 4 + min(4, ceil(day / 7)).",
+  "cases": [
+    {"date": "2026-01-01", "week": 1},
+    {"date": "2026-01-07", "week": 1},
+    {"date": "2026-01-08", "week": 2},
+    {"date": "2026-01-29", "week": 4},
+    {"date": "2026-02-28", "week": 8},
+    {"date": "2026-03-21", "week": 11},
+    {"date": "2026-03-22", "week": 12},
+    {"date": "2026-05-10", "week": 18},
+    {"date": "2026-12-31", "week": 48}
+  ]
+}

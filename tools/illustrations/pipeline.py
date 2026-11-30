@@ -7,7 +7,8 @@ Steps (each reads the previous step's output in --work):
     catalogue  Commons: Naumann plates (and Dresser, if found) mapped to species
     download   original plates, checksums verified against Commons
     build      clean images (crops.json), Home Assistant + e-ink sizes, contact sheet
-    songs      one short reference song per species (xeno-canto), normalised
+    songs      one short reference song per species (xeno-canto API v3, songs.py)
+    library_species  the installed library's species (for a songs-only run)
 
 Nothing here is published. Outputs go to the run's artifacts for review; the small
 Home Assistant renditions, songs and the catalogue are then committed into app/.
@@ -24,12 +25,12 @@ import html
 import json
 import os
 import re
-import subprocess
 import sys
 import time
 import urllib.parse
 from pathlib import Path
 
+import songs
 from commons import (
     COMMONS_API,
     OutOfTime,
@@ -77,7 +78,6 @@ IUCN = {
 }
 HA_MAX_SIDE = 480
 EINK_SIZE = (480, 800)  # portrait colour e-ink frame (7.3", 800x480)
-SONG_SECONDS = 15
 
 
 def today() -> str:
@@ -903,125 +903,33 @@ Sources: Wikimedia Commons public-domain scans. Generated {today()}.</p>
     (work / "contact-sheet.html").write_text(page, encoding="utf-8")
 
 
-# --- songs (xeno-canto) ------------------------------------------------------------
+# --- songs (xeno-canto, MOUL-48; logic in songs.py) ----------------------------------
 
-LICENCE_PREFERENCE = ("by/", "by-sa/", "by-nc/", "by-nc-sa/")
-
-
-def licence_rank(url: str) -> int | None:
-    url = url.lower()
-    if "-nd" in url:
-        return None  # no derivatives: we trim and normalise
-    for rank, key in enumerate(LICENCE_PREFERENCE):
-        if f"/licenses/{key}" in url:
-            return rank
-    return None
+LIBRARY_CATALOGUE = HERE.parents[1] / "app" / "library" / "catalogue.json"
 
 
-def xeno_canto(scientific: str) -> list[dict]:
-    key = os.environ.get("XENO_CANTO_API_KEY", "")
-    query = f'sp:"{scientific}" grp:birds q:A len:8-120'
-    if key:
-        url = "https://xeno-canto.org/api/3/recordings?" + urllib.parse.urlencode(
-            {"query": query, "key": key}
-        )
-    else:
-        url = "https://xeno-canto.org/api/2/recordings?" + urllib.parse.urlencode(
-            {"query": f"{scientific} q:A len:8-120"}
-        )
-    return get_json(url).get("recordings", [])
+def step_library_species(work: Path) -> None:
+    """Species list = the species of the installed bird library (songs-only run)."""
+    entries = read_json(LIBRARY_CATALOGUE)["species"]
+    species = {
+        name: {"common_name": entry["common_name"], "max_probability": None}
+        for name, entry in entries.items()
+    }
+    write_json(work / "species.json", species)
+    print(f"library species: {len(species)}", flush=True)
 
 
 def step_songs(work: Path) -> None:
     species = read_json(work / "species.json")
-    out = work / "songs"
-    out.mkdir(parents=True, exist_ok=True)
-    manifest, missing, problems = [], [], []
-    names = sorted(species)
-    for position, scientific in enumerate(names, 1):
-        before = len(manifest)
-        try:
-            recordings = xeno_canto(scientific)
-        except Exception as error:
-            problems.append(f"{scientific}: {error}")
-            if len(problems) == 3 and not manifest:
-                print("songs: xeno-canto not reachable:", problems)
-                break
-            continue
-        usable = [
-            r
-            for r in recordings
-            if licence_rank(r.get("lic", "")) is not None and r.get("file")
-        ]
-        usable.sort(
-            key=lambda r: (
-                "song" not in (r.get("type") or "").lower(),
-                licence_rank(r["lic"]),
-                r.get("q") != "A",
-            )
-        )
-        if not usable:
-            missing.append(scientific)
-            print(f"[{position}/{len(names)}] {scientific} — song: missing", flush=True)
-            continue
-        rec = usable[0]
-        url = rec["file"] if rec["file"].startswith("http") else "https:" + rec["file"]
-        raw = work / "songs-raw" / f"{slug(scientific)}.mp3"
-        raw.parent.mkdir(parents=True, exist_ok=True)
-        raw.write_bytes(get_bytes(url, max_bytes=60_000_000))
-        clip = out / f"{slug(scientific)}.mp3"
-        subprocess.run(
-            [
-                "ffmpeg",
-                "-nostdin",
-                "-loglevel",
-                "error",
-                "-y",
-                "-ss",
-                "0.5",
-                "-t",
-                str(SONG_SECONDS),
-                "-i",
-                str(raw),
-                "-af",
-                "loudnorm=I=-16:TP=-1.5:LRA=11,afade=t=in:d=0.3,"
-                f"afade=t=out:st={SONG_SECONDS - 1}:d=1",
-                "-ac",
-                "1",
-                "-ar",
-                "44100",
-                "-b:a",
-                "48k",
-                str(clip),
-            ],
-            check=True,
-        )
-        manifest.append(
-            {
-                "species": scientific,
-                "file": clip.name,
-                "xeno_canto_id": rec.get("id"),
-                "recordist": rec.get("rec"),
-                "licence": "https:" + rec["lic"]
-                if rec["lic"].startswith("//")
-                else rec["lic"],
-                "url": f"https://xeno-canto.org/{rec.get('id')}",
-                "type": rec.get("type"),
-                "country": rec.get("cnt"),
-                "fetched": today(),
-                "sha256": hashlib.sha256(clip.read_bytes()).hexdigest(),
-            }
-        )
-        if len(manifest) > before:
-            print(f"[{position}/{len(names)}] {scientific} — song: found", flush=True)
-    write_json(work / "songs-manifest.json", manifest)
-    print(
-        f"songs: {len(manifest)} species with a reference song, "
-        f"{len(missing)} without, "
-        f"{len(problems)} lookup errors"
-    )
-    if problems:
-        print("first errors:", problems[:3])
+    try:
+        result = songs.run(work, list(species), today(), slug)
+    except songs.KeyMissing:
+        print("songs: no xeno-canto key (XENO_CANTO_API_KEY secret), step skipped")
+        return
+    write_json(work / "songs-manifest.json", result["manifest"])
+    report = songs.coverage_report(result)
+    (work / "songs-coverage.md").write_text(report, encoding="utf-8")
+    print(report.split("## By licence")[0], flush=True)
 
 
 def step_report(work: Path) -> None:
@@ -1059,6 +967,7 @@ STEPS = {
     "download": step_download,
     "build": step_build,
     "songs": step_songs,
+    "library_species": step_library_species,
 }
 
 

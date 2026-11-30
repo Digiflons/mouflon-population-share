@@ -3,7 +3,13 @@
 - the last bird's drawing, as a Home Assistant image entity;
 - today's species list (most recent first, at most 30) on the "Species today"
   sensor, the first six with their drawing in six image entities;
-- for each bird: credit line, reference song (a media-source id) and rarity.
+- for each bird: credit line, reference song (a media-source id, its credit and
+  xeno-canto page, and a "tap to listen" hint) and rarity;
+- tap to listen (MOUL-48, 0.8.0): each tile's folder in the media folder holds its
+  current bird's reference song, so a tap plays it on the device showing the
+  dashboard (see ``library``). The App never plays anything itself;
+- the optional fixed speaker for the songs (``song_player`` App option), read by
+  the "play a song" script for buttons and automations.
 
 Images go to Home Assistant over MQTT as image entities, so Home Assistant serves
 them itself (also through Home Assistant Cloud), without any internet fetch.
@@ -14,6 +20,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from mouflon_population import i18n
+from mouflon_population.library import TILE_FOLDERS
 from mouflon_population.mqtt_publisher import (
     LAST_BIRD_IMAGE,
     TODAY_SLOTS,
@@ -39,8 +46,10 @@ class Gallery:
         screen_size: tuple[int, int] | None = (480, 800),
         screen_refresh_s: float = 600.0,
         screen_view: str = "collage",
+        song_player: str = "",
     ):
         self.publisher = publisher
+        self.song_player = song_player
         self.library = library
         self.screen_size = screen_size
         self.screen_refresh_s = screen_refresh_s
@@ -55,23 +64,43 @@ class Gallery:
         self._slots: list[str | None] = [_UNSET] * TODAY_SLOTS
         self._renditions: dict[str, bytes] = {}
         self._last: str | None = _UNSET
+        self._last_name = ""
+        self._tile_songs: dict[str, tuple[str | None, str]] = {}
 
     def extras(self, scientific: str) -> dict:
         entry = self.library.get(scientific) if self.library else None
+        song = self.library.song_media_id(scientific) if self.library else None
         return {
             "credit": entry.credit if entry else None,
             "has_drawing": bool(entry and entry.image),
-            "song": self.library.song_media_id(scientific) if self.library else None,
-            "song_credit": entry.song_credit if entry else None,
+            "song": song,
+            "song_credit": entry.song_credit if song and entry else None,
+            "song_url": entry.song_url if song and entry else None,
+            "song_hint": i18n.t("song_tap" if song else "song_none"),
             "iucn": entry.iucn if entry else None,
         }
 
+    def player(self) -> dict:
+        """The speaker for the songs, and the text shown when none is chosen."""
+        return {
+            "song_player": self.song_player or None,
+            "song_no_player": i18n.t("song_no_player"),
+        }
+
+    def _tile_song(self, tile: str, scientific: str | None, title: str) -> None:
+        if self.library is None or self._tile_songs.get(tile) == (scientific, title):
+            return
+        if self.library.place_tile_song(tile, scientific, title):
+            self._tile_songs[tile] = (scientific, title)
+
     def enrich(self, detection: dict) -> dict:
         self._screen_last = detection
+        self._last_name = detection.get("common_name") or ""
         self._screen_dirty = True
         return {
             **detection,
             **self.extras(detection["scientific_name"]),
+            **self.player(),
             "image": image_entity_id(LAST_BIRD_IMAGE),
         }
 
@@ -94,6 +123,9 @@ class Gallery:
         return self._renditions[key]
 
     def show_last(self, scientific: str | None) -> None:
+        self._tile_song(
+            TILE_FOLDERS[0], scientific, self._last_name if scientific else ""
+        )
         if scientific == self._last:
             return
         self._last = scientific
@@ -118,12 +150,14 @@ class Gallery:
             scientific = (
                 species[index]["scientific_name"] if index < len(species) else None
             )
+            name = species[index].get("common_name", "") if scientific else ""
+            self._tile_song(TILE_FOLDERS[index + 1], scientific, name)
             if scientific != self._slots[index]:
                 self._slots[index] = scientific
                 data = self._image(scientific)
                 if data:
                     self.publisher.image(slot_object_id(index), data)
-        self.publisher.species_today(items)
+        self.publisher.species_today(items, self.player())
         self._screen_species = items
         self._screen_dirty = True
 

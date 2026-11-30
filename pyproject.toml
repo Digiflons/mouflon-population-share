@@ -119,7 +119,7 @@ birdnet_analyzer = [
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["birdnet_analyzer", "app/src"]
+pythonpath = ["birdnet_analyzer", "app/src", "screen_pi"]
 timeout = 120
 filterwarnings = [
     "ignore::DeprecationWarning:audioread.*",

@@ -1,0 +1,86 @@
+name: iOS companion
+
+# The iOS companion (MOUL-63, ios/). macOS runners cost about ten times a Linux
+# runner, so nothing here runs on a push:
+# - "Shared logic" (Linux, cheap): the Swift package's tests, which read the SAME
+#   fixtures as the Pi's tests (shared/confirmation/). Runs on demand, on pushes to
+#   staging and on pull requests that touch the companion, the shared spec or the
+#   shared data. (An on-demand run needs this file on the default branch, which only
+#   happens with the owner's yes for main, so the push trigger keeps staging checked.)
+# - "App build" (macOS, expensive): only on demand, with build_app ticked. It
+#   compiles the app for the simulator, unsigned. Signing and the TestFlight upload
+#   come in a later sprint, once the owner's Apple account and secrets exist.
+on:
+  workflow_dispatch:
+    inputs:
+      build_app:
+        description: "Also build the app on a macOS runner (expensive)"
+        type: boolean
+        default: false
+  push:
+    branches: [staging]
+    paths:
+      - "ios/**"
+      - "shared/**"
+      - "app/crosscheck/**"
+      - ".github/workflows/ios.yml"
+  pull_request:
+    types: [opened, synchronize, reopened]
+    branches: [main, staging]
+    paths:
+      - "ios/**"
+      - "shared/**"
+      - "app/crosscheck/**"
+      - ".github/workflows/ios.yml"
+
+# Least privilege: the jobs only read the code. No secret is used.
+permissions:
+  contents: read
+
+concurrency:
+  group: "ios-${{ github.ref_name }}"
+  cancel-in-progress: true
+
+jobs:
+  shared-logic:
+    name: Shared logic (Swift, Linux)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      # The Ubuntu runner image ships a Swift toolchain: no third-party action needed.
+      - name: Swift version
+        run: swift --version
+      - name: Test the shared confirmation logic
+        run: swift test --package-path ios/MouflonCore
+
+  app-build:
+    name: App build (macOS, unsigned)
+    if: github.event_name == 'workflow_dispatch' && inputs.build_app
+    needs: shared-logic
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Tools
+        run: |
+          brew install xcodegen
+          xcodegen --version
+          xcodebuild -version
+      - name: Shared data and project
+        working-directory: ios
+        run: |
+          ./scripts/sync-shared-data.sh
+          xcodegen generate
+      - name: Build for the simulator (no signing)
+        working-directory: ios
+        run: |
+          xcodebuild build \
+            -project MouflonCompanion.xcodeproj \
+            -scheme MouflonCompanion \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO

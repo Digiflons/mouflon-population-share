@@ -130,6 +130,49 @@ def assess(garden: str, regional: str, iucn: str | None) -> Rarity:
     return Rarity(garden, regional, iucn, "none", tags)
 
 
+def confirmation_band(
+    confidence: float,
+    *,
+    is_rare: bool,
+    local: str,
+    silent_min: float,
+    min_confidence: float,
+    sure_threshold: float,
+    confirm_twice: bool,
+) -> str:
+    """Which confirmation path a detection takes (owner's decision, 2026-11-23).
+
+    Shared spec with the iOS companion (``shared/confirmation/``, MOUL-63):
+
+    - "ignored": below the silent band;
+    - "silent": the silent check (published only if Perch and the local check agree);
+    - "checks": unsure, new, rare, threatened, or rarely observed locally now;
+    - "repeat": sure and common: confirmed once heard again, no Perch call;
+    - "at_once": the same, when confirming twice is off.
+    """
+    if confidence < silent_min:
+        return "ignored"
+    if confidence < min_confidence:
+        return "silent"
+    if confidence < sure_threshold or is_rare or local == "rare":
+        return "checks"
+    return "repeat" if confirm_twice else "at_once"
+
+
+def silent_check_outcome(
+    local: str, perch: str | None, score: float | None, agreement: float
+) -> str:
+    """ "rescued", "rejected" or "skipped" for a silent-band detection.
+
+    ``perch`` is None when Perch was not asked (local check failed, or Perch off).
+    """
+    if local != "observed":
+        return "rejected" if local == "rare" else "skipped"
+    if perch is None or perch.startswith("skipped"):
+        return "skipped"
+    return "rescued" if (score or 0.0) >= agreement else "rejected"
+
+
 @dataclass(frozen=True)
 class Observation:
     when: datetime

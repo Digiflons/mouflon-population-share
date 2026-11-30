@@ -1,0 +1,11 @@
+{
+  "about": "Perch score = sigmoid(logit - perch_logit_offset); Perch agrees when the unrounded score >= perch_agreement. Scores compared with a tolerance of 0.001.",
+  "cases": [
+    {"logit": 0.0, "score": 0.000, "agree": false},
+    {"logit": 7.0, "score": 0.269, "agree": false},
+    {"logit": 8.0, "score": 0.500, "agree": false},
+    {"logit": 8.84, "score": 0.698, "agree": false},
+    {"logit": 8.85, "score": 0.701, "agree": true},
+    {"logit": 13.0, "score": 0.993, "agree": true}
+  ]
+}

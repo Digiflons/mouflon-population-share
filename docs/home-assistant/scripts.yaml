@@ -1,35 +1,99 @@
-# Scripts that play a species' reference song (MOUL-48). Reference recordings of the
-# species from xeno-canto, bundled in the App: NEVER sound from the garden cameras.
-# Create them in Settings > Automations & scenes > Scripts (Edit in YAML), and
-# replace media_player.REPLACE_ME with the speaker you want to use.
-mouflon_play_last_bird:
-  alias: Écouter le chant du dernier oiseau
-  sequence:
-    - variables:
-        song: "{{ state_attr('sensor.mouflon_population_last_bird', 'song') }}"
-    - condition: template
-      value_template: "{{ song not in [none, ''] }}"
-    - action: media_player.play_media
-      target:
-        entity_id: media_player.REPLACE_ME
-      data:
-        media_content_id: "{{ song }}"
-        media_content_type: music
-mouflon_play_today:
-  alias: Écouter le chant d'un oiseau du jour
+# Scripts that play a species' reference song on a FIXED speaker (MOUL-48, 0.8.0).
+# Reference recordings of the species from xeno-canto, bundled in the App: NEVER
+# sound from the garden cameras.
+#
+# Optional. The Birds dashboard does not need them: tapping a drawing plays the
+# song on the phone or tablet showing the dashboard (see birds-dashboard.yaml).
+# Use these scripts only for a button, an automation or a voice command that
+# should play a song on a fixed speaker.
+#
+# Create them in Settings > Automations & scenes > Scripts > Add script > ⋮ >
+# Edit in YAML (one script per block below; the script id is the block's key).
+#
+# The speaker: the App's "Fixed speaker for songs" setting (song_player, French
+# "Enceinte fixe pour les chants", empty by default), or the script's "player"
+# field, which wins when given. If neither is set, the script shows a
+# notification, in the App's language, explaining how to listen on the device or
+# what to choose.
+#
+# Script names below are bilingual because Home Assistant cannot translate them.
+
+# Plays the song of the last bird (slot 0) or of a tile of "today's birds"
+# (slot 1 = most recent ... 6) on the fixed speaker.
+mouflon_play_song:
+  alias: Écouter le chant · Play the song
+  icon: mdi:music-note
+  mode: restart
   fields:
     slot:
-      description: Place dans la liste du jour (1 = le plus récent)
-      example: 1
+      name: Oiseau · Bird
+      description: >-
+        0 = dernier oiseau, 1 à 6 = oiseaux du jour (1 = le plus récent) ·
+        0 = last bird, 1 to 6 = today's birds (1 = most recent)
+      required: true
+      default: 0
+      selector:
+        number:
+          min: 0
+          max: 30
+          mode: box
+    player:
+      name: Enceinte · Speaker
+      description: >-
+        Facultatif : remplace l'enceinte choisie dans l'App · Optional: overrides
+        the speaker chosen in the App
+      required: false
+      selector:
+        entity:
+          filter:
+            - domain: media_player
   sequence:
     - variables:
-        species: "{{ state_attr('sensor.mouflon_population_species_today', 'species') or [] }}"
-        song: "{{ species[slot | int - 1].song if species | length >= slot | int else none }}"
+        today: sensor.mouflon_population_species_today
+        last: sensor.mouflon_population_last_bird
+        index: "{{ slot | int(0) }}"
+        species: "{{ state_attr(today, 'species') or [] }}"
+        song: >-
+          {% if index == 0 %}{{ state_attr(last, 'song') or '' }}
+          {% elif species | length >= index %}{{ species[index - 1].song or '' }}
+          {% endif %}
+        target_player: >-
+          {{ player if player is defined and player else
+             (state_attr(today, 'song_player') or state_attr(last, 'song_player') or '') }}
     - condition: template
-      value_template: "{{ song not in [none, ''] }}"
+      value_template: "{{ song | trim != '' }}"
+    - if:
+        - condition: template
+          value_template: "{{ target_player | trim == '' }}"
+      then:
+        - action: persistent_notification.create
+          data:
+            notification_id: mouflon_population_song_player
+            title: Mouflon Population
+            message: "{{ state_attr(today, 'song_no_player') or state_attr(last, 'song_no_player') }}"
+        - stop: No speaker chosen for the songs
     - action: media_player.play_media
       target:
-        entity_id: media_player.REPLACE_ME
+        entity_id: "{{ target_player | trim }}"
       data:
-        media_content_id: "{{ song }}"
+        media_content_id: "{{ song | trim }}"
         media_content_type: music
+
+# Kept for buttons and automations made before 0.8.0: same as above.
+mouflon_play_last_bird:
+  alias: Écouter le chant du dernier oiseau · Play the last bird's song
+  sequence:
+    - action: script.mouflon_play_song
+      data:
+        slot: 0
+
+mouflon_play_today:
+  alias: Écouter le chant d'un oiseau du jour · Play a song from today's birds
+  fields:
+    slot:
+      description: Place dans la liste du jour (1 = le plus récent) · Place in today's list (1 = most recent)
+      example: 1
+  sequence:
+    - action: script.mouflon_play_song
+      data:
+        slot: "{{ slot | int(1) }}"

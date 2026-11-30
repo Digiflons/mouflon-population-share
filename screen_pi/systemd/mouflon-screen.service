@@ -1,0 +1,57 @@
+[Unit]
+Description=Mouflon Population screen (pulls the screen image from Home Assistant)
+Documentation=file:///opt/mouflon-screen/README.md
+Wants=network-online.target
+After=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=notify
+NotifyAccess=main
+User=mouflon-screen
+Group=mouflon-screen
+SupplementaryGroups=video
+WorkingDirectory=/opt/mouflon-screen
+ExecStart=/usr/bin/python3 -I -B /opt/mouflon-screen/run.py --config /etc/mouflon-screen/config.toml
+# The token is root-only on disk; systemd hands a private copy to this service.
+LoadCredential=ha_token:/etc/mouflon-screen/token
+Restart=always
+RestartSec=30
+WatchdogSec=120
+TimeoutStartSec=60
+
+# Hardening: the service can read its program, write the framebuffer, and talk to
+# the home network only. Nothing else.
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible
+ProcSubset=pid
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+UMask=0077
+DevicePolicy=closed
+DeviceAllow=/dev/fb0 rw
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+# Home network only: Home Assistant is never reached through the internet.
+IPAddressDeny=any
+IPAddressAllow=localhost link-local 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 fc00::/7
+MemoryMax=300M
+CPUQuota=80%
+
+[Install]
+WantedBy=multi-user.target

@@ -20,31 +20,51 @@
    "common_name": "Great Reed Warbler",
    "credit": "Naumann, Naturgeschichte der Vögel Mitteleuropas, Acrocephalus3 naumann. Public domain, via Wikimedia Commons.",
    "image": "acrocephalus_arundinaceus.jpg",
-   "iucn": "LC"
+   "iucn": "LC",
+   "song": "acrocephalus_arundinaceus.mp3",
+   "song_credit": "Sonothèque ADVL, xeno-canto XC1137579, CC0 1.0",
+   "song_licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "song_url": "https://xeno-canto.org/1137579"
   },
   "Acrocephalus palustris": {
    "common_name": "Marsh Warbler",
    "credit": "Naumann, Naturgeschichte der Vögel Mitteleuropas, Karekiet. Public domain, via Wikimedia Commons.",
    "image": "acrocephalus_palustris.jpg",
-   "iucn": "LC"
+   "iucn": "LC",
+   "song": "acrocephalus_palustris.mp3",
+   "song_credit": "Tony Rinaud, xeno-canto XC1195654, CC0 1.0",
+   "song_licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "song_url": "https://xeno-canto.org/1195654"
   },
   "Acrocephalus schoenobaenus": {
    "common_name": "Sedge Warbler",
    "credit": "Naumann, Naturgeschichte der Vögel Mitteleuropas, Acrocephalus3 naumann. Public domain, via Wikimedia Commons.",
    "image": "acrocephalus_schoenobaenus.jpg",
-   "iucn": "LC"
+   "iucn": "LC",
+   "song": "acrocephalus_schoenobaenus.mp3",
+   "song_credit": "Tony Rinaud, xeno-canto XC1195660, CC0 1.0",
+   "song_licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "song_url": "https://xeno-canto.org/1195660"
   },
   "Acrocephalus scirpaceus": {
    "common_name": "Eurasian Reed Warbler",
    "credit": "Naumann, Naturgeschichte der Vögel Mitteleuropas, Karekiet. Public domain, via Wikimedia Commons.",
    "image": "acrocephalus_scirpaceus.jpg",
-   "iucn": "LC"
+   "iucn": "LC",
+   "song": "acrocephalus_scirpaceus.mp3",
+   "song_credit": "Noé Ferrari, xeno-canto XC994901, CC BY 4.0",
+   "song_licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "song_url": "https://xeno-canto.org/994901"
   },
   "Actitis hypoleucos": {
    "common_name": "Common Sandpiper",
    "credit": "Naumann, Naturgeschichte der Vögel Mitteleuropas, Band IX, Tafel 1. Public domain, via Wikimedia Commons.",
    "image": "actitis_hypoleucos.jpg",
-   "iucn": "LC"
+   "iucn": "LC",
+   "song": "actitis_hypoleucos.mp3",
+   "song_credit": "Jochem verweij, xeno-canto XC901773, CC BY-SA 4.0",
+   "song_licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "song_url": "https://xeno-canto.org/901773"
   },
   "Aegithalos caudatus": {
    "common_name": "Long-tailed Tit",
@@ -76,7 +96,11 @@
    "common_name": "Red-legged Partridge",
    "credit": "Naumann, Naturgeschichte der Vögel Mitteleuropas, Redleggedpartridge35. Public domain, via Wikimedia Commons.",
    "image": "alectoris_rufa.jpg",
-   "iucn": "NT"
+   "iucn": "NT",
+   "song": "alectoris_rufa.mp3",
+   "song_credit": "Thomas SIGNEAU, xeno-canto XC917399, CC BY-SA 4.0",
+   "song_licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "song_url": "https://xeno-canto.org/917399"
   },
   "Alopochen aegyptiaca": {
    "common_name": "Egyptian Goose",
@@ -102,7 +126,11 @@
   },
   "Anser albifrons": {
    "common_name": "Greater White-fronted Goose",
-   "iucn": "LC"
+   "iucn": "LC",
+   "song": "anser_albifrons.mp3",
+   "song_credit": "Sonothèque ADVL, xeno-canto XC1079945, CC0 1.0",
+   "song_licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "song_url": "https://xeno-canto.org/1079945"
   },
   "Anser anser": {
    "common_name": "Graylag Goose",
@@ -194,7 +222,11 @@
    "common_name": "Barnacle Goose",
    "credit": "Naumann, Naturgeschichte der Vögel Mitteleuropas, Branta leucopsis and Branta ruficollis by Naumann. Public domain, via Wikimedia Commons.",
    "image": "branta_leucopsis.jpg",
-   "iucn": "LC"
+   "iucn": "LC",
+   "song": "branta_leucopsis.mp3",
+   "song_credit": "Joost van Bruggen, xeno-canto XC432932, CC BY-SA 4.0",
+   "song_licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "song_url": "https://xeno-canto.org/432932"
   },
   "Bubulcus ibis": {
    "common_name": "Cattle Egret",
@@ -250,7 +282,11 @@
    "common_name": "European Goldfinch",
    "credit": "Naumann, Naturgeschichte der Vögel Mitteleuropas, Fringillidae naumann. Public domain, via Wikimedia Commons.",
    "image": "carduelis_carduelis.jpg",
-   "iucn": "LC"
+   "iucn": "LC",
+   "song": "carduelis_carduelis.mp3",
+   "song_credit": "Grégoire Chauvot, xeno-canto XC797484, CC0 1.0",
+   "song_licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "song_url": "https://xeno-canto.org/797484"
   },
   "Certhia brachydactyla": {
    "common_name": "Short-toed Treecreeper",
@@ -302,13 +338,21 @@
    "common_name": "White Stork",
    "credit": "Naumann, Naturgeschichte der Vögel Mitteleuropas, Ciconia ciconia by Naumann. Public domain, via Wikimedia Commons.",
    "image": "ciconia_ciconia.jpg",
-   "iucn": "LC"
+   "iucn": "LC",
+   "song": "ciconia_ciconia.mp3",
+   "song_credit": "Pascal Christe, xeno-canto XC824502, CC BY-SA 4.0",
+   "song_licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "song_url": "https://xeno-canto.org/824502"
   },
   "Cinclus cinclus": {
    "common_name": "White-throated Dipper",
    "credit": "Naumann, Naturgeschichte der Vögel Mitteleuropas, Wasseramsel. Public domain, via Wikimedia Commons.",
    "image": "cinclus_cinclus.jpg",
-   "iucn": "LC"
+   "iucn": "LC",
+   "song": "cinclus_cinclus.mp3",
+   "song_credit": "Jochem verweij, xeno-canto XC877740, CC BY-SA 4.0",
+   "song_licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "song_url": "https://xeno-canto.org/877740"
   },
   "Circus aeruginosus": {
    "common_name": "Eurasian Marsh-Harrier",
@@ -352,7 +396,11 @@
    "common_name": "Common Wood-Pigeon",
    "credit": "Naumann, Naturgeschichte der Vögel Mitteleuropas, Columba palumbus by Naumann. Public domain, via Wikimedia Commons.",
    "image": "columba_palumbus.jpg",
-   "iucn": "LC"
+   "iucn": "LC",
+   "song": "columba_palumbus.mp3",
+   "song_credit": "Sonothèque ADVL, xeno-canto XC1107845, CC0 1.0",
+   "song_licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "song_url": "https://xeno-canto.org/1107845"
   },
   "Corvus corax": {
    "common_name": "Common Raven",
@@ -376,25 +424,41 @@
    "common_name": "Eurasian Jackdaw",
    "credit": "Naumann, Naturgeschichte der Vögel Mitteleuropas, Band IV, Tafel 10. Public domain, via Wikimedia Commons.",
    "image": "corvus_monedula.jpg",
-   "iucn": "LC"
+   "iucn": "LC",
+   "song": "corvus_monedula.mp3",
+   "song_credit": "Philippe_Grange, xeno-canto XC1143678, CC0 1.0",
+   "song_licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "song_url": "https://xeno-canto.org/1143678"
   },
   "Cuculus canorus": {
    "common_name": "Common Cuckoo",
    "credit": "Naumann, Naturgeschichte der Vögel Mitteleuropas, Cuculus canorus. Public domain, via Wikimedia Commons.",
    "image": "cuculus_canorus.jpg",
-   "iucn": "LC"
+   "iucn": "LC",
+   "song": "cuculus_canorus.mp3",
+   "song_credit": "Benoît Van Hecke, xeno-canto XC546155, CC BY-SA 4.0",
+   "song_licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "song_url": "https://xeno-canto.org/546155"
   },
   "Curruca communis": {
    "common_name": "Greater Whitethroat",
    "credit": "Naumann, Naturgeschichte der Vögel Mitteleuropas, Sylvia communis. Public domain, via Wikimedia Commons.",
    "image": "curruca_communis.jpg",
-   "iucn": "LC"
+   "iucn": "LC",
+   "song": "curruca_communis.mp3",
+   "song_credit": "Philippe_Grange, xeno-canto XC1146976, CC0 1.0",
+   "song_licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "song_url": "https://xeno-canto.org/1146976"
   },
   "Curruca curruca": {
    "common_name": "Lesser Whitethroat",
    "credit": "Naumann, Naturgeschichte der Vögel Mitteleuropas, Sylvia curruca communis borin. Public domain, via Wikimedia Commons.",
    "image": "curruca_curruca.jpg",
-   "iucn": "LC"
+   "iucn": "LC",
+   "song": "curruca_curruca.mp3",
+   "song_credit": "Sonothèque ADVL, xeno-canto XC816200, CC0 1.0",
+   "song_licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "song_url": "https://xeno-canto.org/816200"
   },
   "Cyanistes caeruleus": {
    "common_name": "Eurasian Blue Tit",
@@ -422,7 +486,11 @@
    "common_name": "Common House-Martin",
    "credit": "Naumann, Naturgeschichte der Vögel Mitteleuropas, Martin. Public domain, via Wikimedia Commons.",
    "image": "delichon_urbicum.jpg",
-   "iucn": "LC"
+   "iucn": "LC",
+   "song": "delichon_urbicum.mp3",
+   "song_credit": "Jochem verweij, xeno-canto XC898662, CC BY-SA 4.0",
+   "song_licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "song_url": "https://xeno-canto.org/898662"
   },
   "Dendrocopos major": {
    "common_name": "Great Spotted Woodpecker",
@@ -460,23 +528,39 @@
    "common_name": "Cirl Bunting",
    "credit": "Naumann, Naturgeschichte der Vögel Mitteleuropas, Emberiza cirlus. Public domain, via Wikimedia Commons.",
    "image": "emberiza_cirlus.jpg",
-   "iucn": "LC"
+   "iucn": "LC",
+   "song": "emberiza_cirlus.mp3",
+   "song_credit": "Tony Rinaud, xeno-canto XC1196169, CC0 1.0",
+   "song_licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "song_url": "https://xeno-canto.org/1196169"
   },
   "Emberiza citrinella": {
    "common_name": "Yellowhammer",
-   "iucn": "LC"
+   "iucn": "LC",
+   "song": "emberiza_citrinella.mp3",
+   "song_credit": "Philippe_Grange, xeno-canto XC1143669, CC0 1.0",
+   "song_licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "song_url": "https://xeno-canto.org/1143669"
   },
   "Emberiza schoeniclus": {
    "common_name": "Reed Bunting",
    "credit": "Naumann, Naturgeschichte der Vögel Mitteleuropas, Rohrammer. Public domain, via Wikimedia Commons.",
    "image": "emberiza_schoeniclus.jpg",
-   "iucn": "LC"
+   "iucn": "LC",
+   "song": "emberiza_schoeniclus.mp3",
+   "song_credit": "Kevin Guille, xeno-canto XC1105574, CC0 1.0",
+   "song_licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "song_url": "https://xeno-canto.org/1105574"
   },
   "Erithacus rubecula": {
    "common_name": "European Robin",
    "credit": "Dresser, A History of the Birds of Europe, Tafel 644. Public domain, via Wikimedia Commons.",
    "image": "erithacus_rubecula.jpg",
-   "iucn": "LC"
+   "iucn": "LC",
+   "song": "erithacus_rubecula.mp3",
+   "song_credit": "Philippe Grange, xeno-canto XC1186394, CC0 1.0",
+   "song_licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "song_url": "https://xeno-canto.org/1186394"
   },
   "Falco columbarius": {
    "common_name": "Merlin",
@@ -506,13 +590,21 @@
    "common_name": "European Pied Flycatcher",
    "credit": "Naumann, Naturgeschichte der Vögel Mitteleuropas, Ficedula. Public domain, via Wikimedia Commons.",
    "image": "ficedula_hypoleuca.jpg",
-   "iucn": "LC"
+   "iucn": "LC",
+   "song": "ficedula_hypoleuca.mp3",
+   "song_credit": "Grégoire Chauvot, xeno-canto XC803903, CC0 1.0",
+   "song_licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "song_url": "https://xeno-canto.org/803903"
   },
   "Fringilla coelebs": {
    "common_name": "Common Chaffinch",
    "credit": "Naumann, Naturgeschichte der Vögel Mitteleuropas, Poster Fringilla coelebs. Public domain, via Wikimedia Commons.",
    "image": "fringilla_coelebs.jpg",
-   "iucn": "LC"
+   "iucn": "LC",
+   "song": "fringilla_coelebs.mp3",
+   "song_credit": "Sonothèque ADVL, xeno-canto XC1088506, CC0 1.0",
+   "song_licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "song_url": "https://xeno-canto.org/1088506"
   },
   "Fringilla montifringilla": {
    "common_name": "Brambling",
@@ -552,7 +644,11 @@
    "common_name": "Red-throated Loon",
    "credit": "Naumann, Naturgeschichte der Vögel Mitteleuropas, Four Gavia Species by Naumann. Public domain, via Wikimedia Commons.",
    "image": "gavia_stellata.jpg",
-   "iucn": "LC"
+   "iucn": "LC",
+   "song": "gavia_stellata.mp3",
+   "song_credit": "Teet Sirotkin, xeno-canto XC1157241, CC BY-SA 4.0",
+   "song_licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "song_url": "https://xeno-canto.org/1157241"
   },
   "Grus grus": {
    "common_name": "Common Crane",
@@ -564,7 +660,11 @@
    "common_name": "Eurasian Oystercatcher",
    "credit": "Naumann, Naturgeschichte der Vögel Mitteleuropas, Oystercatcher, drawing by naumann 1905. Public domain, via Wikimedia Commons.",
    "image": "haematopus_ostralegus.jpg",
-   "iucn": "NT"
+   "iucn": "NT",
+   "song": "haematopus_ostralegus.mp3",
+   "song_credit": "Olivier Grimm, xeno-canto XC561038, CC BY-SA 4.0",
+   "song_licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "song_url": "https://xeno-canto.org/561038"
   },
   "Himantopus himantopus": {
    "common_name": "Black-winged Stilt",
@@ -582,7 +682,11 @@
    "common_name": "Melodious Warbler",
    "credit": "Naumann, Naturgeschichte der Vögel Mitteleuropas, Naumann2Naum 0109. Public domain, via Wikimedia Commons.",
    "image": "hippolais_polyglotta.jpg",
-   "iucn": "LC"
+   "iucn": "LC",
+   "song": "hippolais_polyglotta.mp3",
+   "song_credit": "Grégoire Chauvot, xeno-canto XC797504, CC0 1.0",
+   "song_licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "song_url": "https://xeno-canto.org/797504"
   },
   "Hirundo rustica": {
    "common_name": "Barn Swallow",
@@ -600,7 +704,11 @@
    "common_name": "Mediterranean Gull",
    "credit": "Naumann, Naturgeschichte der Vögel Mitteleuropas, Four Larus Species by Naumann. Public domain, via Wikimedia Commons.",
    "image": "ichthyaetus_melanocephalus.jpg",
-   "iucn": null
+   "iucn": null,
+   "song": "ichthyaetus_melanocephalus.mp3",
+   "song_credit": "Pascal Christe, xeno-canto XC800837, CC BY-SA 4.0",
+   "song_licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "song_url": "https://xeno-canto.org/800837"
   },
   "Jynx torquilla": {
    "common_name": "Eurasian Wryneck",
@@ -616,7 +724,11 @@
   },
   "Larus argentatus": {
    "common_name": "Herring Gull",
-   "iucn": "LC"
+   "iucn": "LC",
+   "song": "larus_argentatus.mp3",
+   "song_credit": "Tanguy Loïs, xeno-canto XC976583, CC BY-SA 4.0",
+   "song_licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "song_url": "https://xeno-canto.org/976583"
   },
   "Larus cachinnans": {
    "common_name": "Caspian Gull",
@@ -646,7 +758,11 @@
    "common_name": "Bar-tailed Godwit",
    "credit": "Naumann, Naturgeschichte der Vögel Mitteleuropas, Limosa limosa. Public domain, via Wikimedia Commons.",
    "image": "limosa_lapponica.jpg",
-   "iucn": "NT"
+   "iucn": "NT",
+   "song": "limosa_lapponica.mp3",
+   "song_credit": "Sonothèque ADVL, xeno-canto XC1107762, CC0 1.0",
+   "song_licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "song_url": "https://xeno-canto.org/1107762"
   },
   "Limosa limosa": {
    "common_name": "Black-tailed Godwit",
@@ -684,13 +800,21 @@
    "common_name": "Wood Lark",
    "credit": "Naumann, Naturgeschichte der Vögel Mitteleuropas, Woodlark57. Public domain, via Wikimedia Commons.",
    "image": "lullula_arborea.jpg",
-   "iucn": "LC"
+   "iucn": "LC",
+   "song": "lullula_arborea.mp3",
+   "song_credit": "Tanguy Loïs, xeno-canto XC898782, CC BY-SA 4.0",
+   "song_licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "song_url": "https://xeno-canto.org/898782"
   },
   "Luscinia megarhynchos": {
    "common_name": "Common Nightingale",
    "credit": "Naumann, Naturgeschichte der Vögel Mitteleuropas, Nachtigall1. Public domain, via Wikimedia Commons.",
    "image": "luscinia_megarhynchos.jpg",
-   "iucn": "LC"
+   "iucn": "LC",
+   "song": "luscinia_megarhynchos.mp3",
+   "song_credit": "Philippe_Grange, xeno-canto XC1099301, CC0 1.0",
+   "song_licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "song_url": "https://xeno-canto.org/1099301"
   },
   "Luscinia svecica": {
    "common_name": "Bluethroat",
@@ -738,7 +862,11 @@
    "common_name": "Red Kite",
    "credit": "Naumann, Naturgeschichte der Vögel Mitteleuropas, Kania ruda Milvus milvus. Public domain, via Wikimedia Commons.",
    "image": "milvus_milvus.jpg",
-   "iucn": null
+   "iucn": null,
+   "song": "milvus_milvus.mp3",
+   "song_credit": "Pascal Christe, xeno-canto XC576967, CC BY-SA 4.0",
+   "song_licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "song_url": "https://xeno-canto.org/576967"
   },
   "Morus bassanus": {
    "common_name": "Northern Gannet",
@@ -780,13 +908,21 @@
    "common_name": "Whimbrel",
    "credit": "Naumann, Naturgeschichte der Vögel Mitteleuropas, Whimbrel07. Public domain, via Wikimedia Commons.",
    "image": "numenius_phaeopus.jpg",
-   "iucn": "LC"
+   "iucn": "LC",
+   "song": "numenius_phaeopus.mp3",
+   "song_credit": "Teet Sirotkin, xeno-canto XC1157162, CC BY-SA 4.0",
+   "song_licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "song_url": "https://xeno-canto.org/1157162"
   },
   "Oenanthe oenanthe": {
    "common_name": "Northern Wheatear",
    "credit": "Naumann, Naturgeschichte der Vögel Mitteleuropas, Band I, Tafel 11. Public domain, via Wikimedia Commons.",
    "image": "oenanthe_oenanthe.jpg",
-   "iucn": "LC"
+   "iucn": "LC",
+   "song": "oenanthe_oenanthe.mp3",
+   "song_credit": "Jochem verweij, xeno-canto XC900706, CC BY-SA 4.0",
+   "song_licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "song_url": "https://xeno-canto.org/900706"
   },
   "Oriolus oriolus": {
    "common_name": "Eurasian Golden Oriole",
@@ -816,7 +952,11 @@
    "common_name": "House Sparrow",
    "credit": "Naumann, Naturgeschichte der Vögel Mitteleuropas, Sparrow (1). Public domain, via Wikimedia Commons.",
    "image": "passer_domesticus.jpg",
-   "iucn": "LC"
+   "iucn": "LC",
+   "song": "passer_domesticus.mp3",
+   "song_credit": "Philippe_Grange, xeno-canto XC1152146, CC0 1.0",
+   "song_licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "song_url": "https://xeno-canto.org/1152146"
   },
   "Passer montanus": {
    "common_name": "Eurasian Tree Sparrow",
@@ -826,7 +966,11 @@
   },
   "Perdix perdix": {
    "common_name": "Gray Partridge",
-   "iucn": "LC"
+   "iucn": "LC",
+   "song": "perdix_perdix.mp3",
+   "song_credit": "Jochem Verweij, xeno-canto XC906048, CC BY-SA 4.0",
+   "song_licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "song_url": "https://xeno-canto.org/906048"
   },
   "Periparus ater": {
    "common_name": "Coal Tit",
@@ -854,7 +998,11 @@
    "common_name": "Black Redstart",
    "credit": "Naumann, Naturgeschichte der Vögel Mitteleuropas, Phoenicurus ochruros NAUMANN. Public domain, via Wikimedia Commons.",
    "image": "phoenicurus_ochruros.jpg",
-   "iucn": "LC"
+   "iucn": "LC",
+   "song": "phoenicurus_ochruros.mp3",
+   "song_credit": "Grégoire Chauvot, xeno-canto XC815660, CC0 1.0",
+   "song_licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "song_url": "https://xeno-canto.org/815660"
   },
   "Phoenicurus phoenicurus": {
    "common_name": "Common Redstart",
@@ -866,19 +1014,31 @@
    "common_name": "Common Chiffchaff",
    "credit": "Naumann, Naturgeschichte der Vögel Mitteleuropas, Four Phylloscopus Species by Naumann. Public domain, via Wikimedia Commons.",
    "image": "phylloscopus_collybita.jpg",
-   "iucn": "LC"
+   "iucn": "LC",
+   "song": "phylloscopus_collybita.mp3",
+   "song_credit": "Noé Ferrari, xeno-canto XC1091827, CC BY 4.0",
+   "song_licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "song_url": "https://xeno-canto.org/1091827"
   },
   "Phylloscopus sibilatrix": {
    "common_name": "Wood Warbler",
    "credit": "Naumann, Naturgeschichte der Vögel Mitteleuropas, Phylloscopus sibilatrix. Public domain, via Wikimedia Commons.",
    "image": "phylloscopus_sibilatrix.jpg",
-   "iucn": "LC"
+   "iucn": "LC",
+   "song": "phylloscopus_sibilatrix.mp3",
+   "song_credit": "Jochem verweij, xeno-canto XC901629, CC BY-SA 4.0",
+   "song_licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "song_url": "https://xeno-canto.org/901629"
   },
   "Phylloscopus trochilus": {
    "common_name": "Willow Warbler",
    "credit": "Naumann, Naturgeschichte der Vögel Mitteleuropas, Phylloscopus trochilus. Public domain, via Wikimedia Commons.",
    "image": "phylloscopus_trochilus.jpg",
-   "iucn": "LC"
+   "iucn": "LC",
+   "song": "phylloscopus_trochilus.mp3",
+   "song_credit": "Noé Ferrari, xeno-canto XC989893, CC BY 4.0",
+   "song_licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "song_url": "https://xeno-canto.org/989893"
   },
   "Pica pica": {
    "common_name": "Eurasian Magpie",
@@ -948,7 +1108,11 @@
    "common_name": "Dunnock",
    "credit": "Naumann, Naturgeschichte der Vögel Mitteleuropas, Prunella modularis montanella. Public domain, via Wikimedia Commons.",
    "image": "prunella_modularis.jpg",
-   "iucn": "LC"
+   "iucn": "LC",
+   "song": "prunella_modularis.mp3",
+   "song_credit": "Tim Vochten, xeno-canto XC798315, CC BY-SA 4.0",
+   "song_licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "song_url": "https://xeno-canto.org/798315"
   },
   "Psittacula krameri": {
    "common_name": "Rose-ringed Parakeet",
@@ -976,7 +1140,11 @@
    "common_name": "Common Firecrest",
    "credit": "Naumann, Naturgeschichte der Vögel Mitteleuropas, Firecrest93. Public domain, via Wikimedia Commons.",
    "image": "regulus_ignicapilla.jpg",
-   "iucn": "LC"
+   "iucn": "LC",
+   "song": "regulus_ignicapilla.mp3",
+   "song_credit": "Thomas Jansson, xeno-canto XC1000594, CC0 1.0",
+   "song_licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "song_url": "https://xeno-canto.org/1000594"
   },
   "Regulus regulus": {
    "common_name": "Goldcrest",
@@ -1020,7 +1188,11 @@
    "common_name": "Eurasian Nuthatch",
    "credit": "Naumann, Naturgeschichte der Vögel Mitteleuropas, Nuthatchsm. Public domain, via Wikimedia Commons.",
    "image": "sitta_europaea.jpg",
-   "iucn": "LC"
+   "iucn": "LC",
+   "song": "sitta_europaea.mp3",
+   "song_credit": "Sonothèque ADVL, xeno-canto XC804960, CC0 1.0",
+   "song_licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "song_url": "https://xeno-canto.org/804960"
   },
   "Somateria mollissima": {
    "common_name": "Common Eider",
@@ -1052,19 +1224,31 @@
   },
   "Streptopelia decaocto": {
    "common_name": "Eurasian Collared-Dove",
-   "iucn": "LC"
+   "iucn": "LC",
+   "song": "streptopelia_decaocto.mp3",
+   "song_credit": "Lionel Triboulin, xeno-canto XC1062731, CC0 1.0",
+   "song_licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "song_url": "https://xeno-canto.org/1062731"
   },
   "Streptopelia turtur": {
    "common_name": "European Turtle-Dove",
    "credit": "Naumann, Naturgeschichte der Vögel Mitteleuropas, Streptopelia turtur by Naumann. Public domain, via Wikimedia Commons.",
    "image": "streptopelia_turtur.jpg",
-   "iucn": "VU"
+   "iucn": "VU",
+   "song": "streptopelia_turtur.mp3",
+   "song_credit": "Sonothèque ADVL, xeno-canto XC730609, CC0 1.0",
+   "song_licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "song_url": "https://xeno-canto.org/730609"
   },
   "Strix aluco": {
    "common_name": "Tawny Owl",
    "credit": "Naumann, Naturgeschichte der Vögel Mitteleuropas, Waldkauz strix aluco 750pix. Public domain, via Wikimedia Commons.",
    "image": "strix_aluco.jpg",
-   "iucn": "LC"
+   "iucn": "LC",
+   "song": "strix_aluco.mp3",
+   "song_credit": "Benoît Van Hecke, xeno-canto XC696425, CC BY-SA 4.0",
+   "song_licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "song_url": "https://xeno-canto.org/696425"
   },
   "Sturnus vulgaris": {
    "common_name": "European Starling",
@@ -1076,13 +1260,21 @@
    "common_name": "Eurasian Blackcap",
    "credit": "Naumann, Naturgeschichte der Vögel Mitteleuropas, Sylvia atricapilla. Public domain, via Wikimedia Commons.",
    "image": "sylvia_atricapilla.jpg",
-   "iucn": "LC"
+   "iucn": "LC",
+   "song": "sylvia_atricapilla.mp3",
+   "song_credit": "Philippe_Grange, xeno-canto XC1099296, CC0 1.0",
+   "song_licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "song_url": "https://xeno-canto.org/1099296"
   },
   "Sylvia borin": {
    "common_name": "Garden Warbler",
    "credit": "Naumann, Naturgeschichte der Vögel Mitteleuropas, Sylvia curruca communis borin. Public domain, via Wikimedia Commons.",
    "image": "sylvia_borin.jpg",
-   "iucn": "LC"
+   "iucn": "LC",
+   "song": "sylvia_borin.mp3",
+   "song_credit": "Philippe_Grange, xeno-canto XC1143666, CC0 1.0",
+   "song_licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "song_url": "https://xeno-canto.org/1143666"
   },
   "Tachybaptus ruficollis": {
    "common_name": "Little Grebe",
@@ -1138,7 +1330,11 @@
    "common_name": "Redwing",
    "credit": "Naumann, Naturgeschichte der Vögel Mitteleuropas, Turdus iliacus NAUMANN. Public domain, via Wikimedia Commons.",
    "image": "turdus_iliacus.jpg",
-   "iucn": "LC"
+   "iucn": "LC",
+   "song": "turdus_iliacus.mp3",
+   "song_credit": "steve, xeno-canto XC812165, CC BY-SA 4.0",
+   "song_licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+   "song_url": "https://xeno-canto.org/812165"
   },
   "Turdus merula": {
    "common_name": "Eurasian Blackbird",
@@ -1150,7 +1346,11 @@
    "common_name": "Song Thrush",
    "credit": "Naumann, Naturgeschichte der Vögel Mitteleuropas, Turdus philomelos. Public domain, via Wikimedia Commons.",
    "image": "turdus_philomelos.jpg",
-   "iucn": "LC"
+   "iucn": "LC",
+   "song": "turdus_philomelos.mp3",
+   "song_credit": "Philippe_Grange, xeno-canto XC1151579, CC0 1.0",
+   "song_licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "song_url": "https://xeno-canto.org/1151579"
   },
   "Turdus pilaris": {
    "common_name": "Fieldfare",
@@ -1174,7 +1374,11 @@
    "common_name": "Barn Owl",
    "credit": "Naumann, Naturgeschichte der Vögel Mitteleuropas, Schleiereule. Public domain, via Wikimedia Commons.",
    "image": "tyto_alba.jpg",
-   "iucn": "LC"
+   "iucn": "LC",
+   "song": "tyto_alba.mp3",
+   "song_credit": "Sonothèque ADVL, xeno-canto XC707104, CC0 1.0",
+   "song_licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "song_url": "https://xeno-canto.org/707104"
   },
   "Upupa epops": {
    "common_name": "Eurasian Hoopoe",

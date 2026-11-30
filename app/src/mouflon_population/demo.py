@@ -194,6 +194,7 @@ class DemoRunner:
             settings.screen_size if settings.screen_enabled else None,
             settings.screen_refresh_minutes * 60,
             settings.screen_view,
+            settings.song_player,
         )
         self._names = [b[:2] for b in BELGIAN_GARDEN_BIRDS]
         self._weights = [b[2] for b in BELGIAN_GARDEN_BIRDS]

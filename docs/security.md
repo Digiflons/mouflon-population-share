@@ -3,7 +3,7 @@
 Owner: security-engineer. Last review: 2026-11-21 (sprint "takeover + architecture"), threat model updated the same day with the owner's answers (battery cameras via camera hub, Mosquitto, no audio kept).
 How to report a problem: see [`../SECURITY.md`](../SECURITY.md).
 
-This page has two parts: the **threat model** of the proposed design ([architecture](architecture/README.md)), and the **security review of the imported BirdNET-Analyzer code**. Risks are ranked Critical / High / Medium / Low. Anything High or Critical must be closed before the related part ships.
+This page has four parts: the **threat model** of the proposed design ([architecture](architecture/README.md)), the **security review of the imported BirdNET-Analyzer code**, the **threat model of the iOS companion app** (§3, MOUL-63), and the **threat model and review of the screen Pi** (§4, MOUL-58). Risks are ranked Critical / High / Medium / Low. Anything High or Critical must be closed before the related part ships.
 
 ## 1. Threat model of the proposed design
 
@@ -103,7 +103,7 @@ flowchart LR
 | P2 | Low | `run.sh` makes `/data/options.json` readable by the App's group so the unprivileged process can read its settings. | Accepted: `/data` is private to this App. |
 | P3 | Low | Model fingerprints are trust-on-first-use (recorded from one download on GitHub's servers). | Accepted for the proof of concept; cross-check against the checksums Zenodo publishes when the models are next updated. |
 | P4 | Low | `ffmpeg` comes from Debian's package repository without a version pin. | Accepted: Debian stable security updates are wanted; Dependabot rebuild proposals keep the base image current. |
-| P6 | Medium | The App maps Home Assistant's media folder read-write (reference songs, MOUL-48). | **Accepted with mitigations:** writes only its own songs folder, reads nothing else, covered by a unit test; any change touching /media needs a security review. |
+| P6 | Medium | The App maps Home Assistant's media folder read-write (reference songs, MOUL-48). | **Accepted with mitigations:** writes only its own songs folder and reads only its own song files there (since 0.8.0, to skip unchanged ones); since 0.8.0 it also replaces the single `.mp3` in each of its seven fixed tile folders (`songs/tiles/…`, names allow-listed, file names reduced to letters, digits, spaces, apostrophes and hyphens, links refused); covered by unit tests; since 0.8.1 the start script, still as root, creates and owns only `/media/mouflon_population` (never follows a link there, never touches the rest of /media) before dropping privileges, guarded by `tests/mouflon/test_run_script.py`; any change touching /media needs a security review. |
 | P5 | Info | The App repository is **private**, so Home Assistant needs credentials to read it. | **Closed as decided (owner, 2026-11-21):** the repository stays private. Home Assistant reads it with a **fine-grained token the owner creates and pastes themselves**: only this repository, *Contents: read-only*, with an expiry. The token sits in the repository address stored by Home Assistant. It never appears in the repository, the work files or chats; the docs only show the `<TOKEN>` placeholder. If it leaks, someone can read the code (no secrets in it) until it expires or is deleted. |
 
 **Aikido:** Aikido is connected to the GitHub repository; this review applied the same categories (dependencies, secrets, workflows, container). Any Aikido finding not listed here will be triaged in the next sprint; false positives are recorded in this page with the reason.
@@ -118,6 +118,25 @@ Reviewed: every new file under `app/` and `tests/mouflon/`, `tests/e2e/`, and th
 - **Secrets scan:** no secrets in the new files. The only password-like strings are throw-away values in tests and the end-to-end script.
 
 **No Critical or High finding is open.** H1, M1, M2 (for the App) and M5 are closed. P1 to P4 are accepted Lows. P5 is closed as decided (private repository, read-only token).
+
+**Review of 0.8.0 (reference songs from xeno-canto API v3 and tap to listen, MOUL-48), 2026-11-28:**
+- **New outbound host, GitHub Actions only:** `xeno-canto.org` (API v3 searches and the recordings' download links), from the "Bird illustrations" workflow's `songs` and `all` jobs. The Pi still fetches nothing: the clips are bundled in the App image. No new host, port or permission on the Pi.
+- **The key (`XENO_CANTO_API_KEY`, pasted by the owner on 2026-11-28 as a repository secret).** xeno-canto v3 takes it only as a URL parameter, so the URL is treated as secret: it is built in one function and never printed; progress lines show only species names, counts and licence labels; errors are reduced to their type and HTTP status (`songs.safe_reason`), never the URL or headers; GitHub also masks the secret in logs. The key goes only to `xeno-canto.org` over HTTPS. Without the key the step is skipped and nothing is requested. Tests check that the key never appears in the step's output, report or manifest.
+- **Workflow permissions:** the `songs` job is read-only (`contents: read`). Only `save-songs` has `contents: write`; it runs no project code, downloads the reviewed artifact and commits it to the fixed branch `library-build` (`songs/` folder only), never force-pushes. All actions are pinned to commit SHAs. The `songs` job gets no Wikimedia contact.
+- **Rate and terms:** at most four searches per species name (a second name only where xeno-canto files the species under another genus), a pause between requests that grows after any busy answer, retries with backoff honouring Retry-After, and a hard stop before the job's limit. Used for a personal, non-commercial project with each recordist credited.
+- **Third-party files:** downloads capped at 60 MB, decoded only by ffmpeg on the throw-away GitHub runner, re-encoded to a plain 48 kbit/s mono MP3 with metadata stripped; the original is deleted at once. The clips are reviewed on `library-build/songs/` before `install.py --songs` copies them in. `install.py` accepts only file names made of lowercase letters, digits and underscores ending in `.mp3`.
+- **Licences (rule 7):** CC0, CC BY, CC BY-SA preferred; CC BY-NC and BY-NC-SA only for the garden App (personal, non-commercial); ND and unknown licences refused by the pipeline and again by `install.py`. Recordist, XC number, licence and link kept per clip. The iOS companion and any shareable copy of the library keep only CC0/BY/BY-SA songs (`ios/scripts/store_licences.py`).
+- **No garden audio (rule 3):** the songs are third-party reference recordings of each species, prepared on GitHub with no access to the cameras. On the Pi nothing changes for camera sound; the only audio the App writes is still the bundled library songs, into `/media/mouflon_population/songs/`.
+- **Tap to listen:** the App does not play anything and gets no new Home Assistant permission. The new `song_player` option is validated as `media_player.<id>` (lowercase letters, digits, underscores) or empty, and only published as an attribute. The Home Assistant script calls only `media_player.play_media` with a media-source id from the App's own sensors, on that player or one chosen in the script's field.
+- **Update (2026-11-28, owner's decision: the song plays on the device showing the dashboard).** Three ways were weighed:
+  - (a) **Home Assistant's own media page with the "this device" player — chosen.** The tap only navigates inside the Home Assistant frontend. The song is resolved over the user's signed-in connection and played from a short-lived signed link; `/media` stays behind Home Assistant's sign-in (local or Home Assistant Cloud) and nothing is made public. No new dependency, no new permission, no new network path on the Pi. Anyone who can open the dashboard could already open the media page; that is unchanged.
+  - (b) **browser_mod (HACS) — refused.** A third-party component that registers every browser showing Home Assistant and lets automations open pop-ups, run actions and play media on them: a large new trust surface for one feature.
+  - (c) **Our own HTML5 audio card — deferred.** It would need a JavaScript file served from `/local/`, which Home Assistant serves to anyone without sign-in (the file would hold no secret, but it is a public file and a frontend resource to maintain), and some mobile browsers may block playback after the asynchronous lookup. Possible later, with a device test and the owner's yes.
+  - **New writes in the media folder:** seven fixed folders `songs/tiles/last-bird`, `today-1` … `today-6`, each holding at most one `.mp3`, a byte copy of a bundled library song. Tile names are an allow-list; the file name is the bird's name reduced to letters, digits, spaces, apostrophes and hyphens (no path, no hidden file); the App removes only `.mp3` files directly in those seven folders and refuses a folder that resolves elsewhere (a link). Unit tests cover each case. Still no garden audio anywhere (rule 3): the files are reference songs from the App image.
+  - **Verdict:** no open High or Critical finding. P6 stays Medium, accepted, with the wider mitigations above.
+- **Dependencies:** none added (stdlib and the existing hash-locked Pillow/numpy pack, Debian's ffmpeg on the runner).
+- **Aikido:** this review applied Aikido's categories (secrets, workflows, dependencies, container); no Aikido result could be read from the agents' sandbox. Any finding Aikido raises on this change is to be applied, or recorded here as a false positive with the reason.
+- No Critical or High finding. Verdict: acceptable.
 
 **Review of 0.7.0 (confirmation cross-checks: Perch second opinion MOUL-54, Belgian GBIF statistics MOUL-55), 2026-11-23:**
 - **Audio rule unchanged.** Perch receives the same 3-second window as an argument of one function call. There is no copy, file, log line, queue, message or database row for it. The window is dropped at the end of the analysis, as before. Enforced by:
@@ -148,10 +167,10 @@ Reviewed: every new file under `app/` and `tests/mouflon/`, `tests/e2e/`, and th
 - **Aikido.** No new dependency and no new secret. The new workflow is read-only (`contents: read`) and its actions are pinned by commit SHA. Any Aikido finding raised on this push is triaged in the next sprint and recorded here.
 - **No Critical or High finding.**
 
-**Pre-sharing inspection (0.6.1, MOUL-49, 2026-11-23), before the code is shared with one more reader:**
+**Pre-sharing inspection (0.6.1, MOUL-49, 2026-11-23), before the repository is shared with one more reader, history included:**
 - **Secrets, whole history** (all commits of `staging`, `main` and `library-build`): no token, password, API key, private key, Home Assistant token, or stream address with a real login. Only test fakes and documentation addresses. No personal email address in any file or commit message; commit identities are generic bot addresses.
-- **Wikimedia contact:** never written in a file. While it was briefly a repository variable, the run logs show it was empty; since then it is a masked secret. It is optional; a fork sets its own (see `docs/install.md` §6).
-- **Personal details:** older internal history used household-specific wording, now replaced by generic wording (rule 10). This shareable copy is a fresh snapshot with no history, and the internal work files are left out.
+- **Wikimedia contact:** never written in a file. While it was briefly a repository variable, the run logs show it was empty; since then it is a masked secret. The secret holds a personal address; the owner decided on 2026-11-23 to keep it for future library updates. It stays masked, is sent only to Wikimedia and is never printed or committed.
+- **Personal details in history (Medium, privacy, no secret):** commits from before MOUL-49 (and one commit message) name the owner, his employer and its Jira site, his company, the camera make, model and names, the weather-station brand and the Pi model. The tip of `staging` is clean, except the team-agent file `.claude/agents/designer.md`, which names the employer. Removing them from history needs a history rewrite: the owner decides.
 - **Access for a collaborator:** read access is enough to read and run the code. Write access would let someone push to `staging`, which the Pi installs from and which runs the workflows holding the repository secrets: grant it only with branch protection and a review rule.
 - **Workflows:** actions pinned by commit hash, read-only by default, write only in the two library "save" jobs (to `library-build`, running no project code), no `pull_request_target`. `pip-audit` now also covers the two tool locks.
 - **Aikido:** findings are not visible from the team's session; none is recorded as open.
@@ -192,7 +211,7 @@ Reviewed: every new file under `app/` and `tests/mouflon/`, `tests/e2e/`, and th
 - No Critical or High finding.
 
 **Contact handling for the library downloads (owner's decisions, 2026-11-22).** Wikimedia asks automated clients for a contact in the User-Agent. Rule 10 applies: the contact itself appears nowhere in the repository.
-- **First full build: temporary contact.** The owner set a personal contact in GitHub's repository settings for the first full build only. After that build is saved on `library-build`, the owner deletes it.
+- **First full build: temporary contact.** The owner set a personal contact in GitHub's repository settings for the first full build only. The owner first planned to delete it after that build; on 2026-11-23 he decided to keep it for future updates (still a masked secret, sent only to Wikimedia).
 - **Never printed.** The contact goes only into the request header, and only to Wikimedia hosts; GBIF and xeno-canto get the generic User-Agent. The pipeline prints "contact set" instead of the User-Agent, and its progress lines show only species names and counts. A test checks the pipeline never prints the full User-Agent.
 - **Secret, not variable (finding, Medium).** GitHub shows a step's environment in the run log, and hides only values stored as *secrets*. A value stored as a repository *variable* would therefore appear once, in clear, in the build step's log (visible to anyone with access to the private repository). So the workflow reads only the `WIKIMEDIA_CONTACT` secret. Until the owner stores the contact as a secret, builds run with the generic User-Agent. The owner asked to keep the variable; the team asked the owner to confirm, given this.
 - **Later updates: slow mode** (follow-up story). Low request rate, backoff on 429, small batches, and only missing or changed items. The User-Agent contact becomes the private repository's GitHub address instead of a personal one (Wikimedia's policy accepts a URL), so no personal data is needed.
@@ -230,7 +249,7 @@ Reviewed: every new file under `app/` and `tests/mouflon/`, `tests/e2e/`, and th
 - **Narrowest permission:** the workflow default stays `contents: read`. Only the small `save-for-review` job has `contents: write`. It checks out no project code and runs none; it only downloads the run's artifact and commits it.
 - **One branch only:** the target branch name is fixed to `library-build` and checked before pushing. The job never pushes to `main` or `staging`, never force-pushes, and builds the branch history commit by commit.
 - **No workflow chain:** pushes made with the default `GITHUB_TOKEN` do not trigger other workflows. The illustration workflow itself only triggers on `staging`.
-- **No extra secret** in that job: only the default `GITHUB_TOKEN`, which GitHub masks in logs. The build job may read an optional xeno-canto API key and an optional Wikimedia contact variable, both set by the owner only if wanted.
+- **No extra secret** in that job: only the default `GITHUB_TOKEN`, which GitHub masks in logs. The build job reads the xeno-canto API key (secret, since 0.8.0) and an optional Wikimedia contact secret.
 - **Pinned actions:** checkout, setup-python, upload-artifact, download-artifact and cache (restore/save, since MOUL-43) are all pinned to commit SHAs.
 - **Gate:** nothing from `library-build` goes into the App on `staging` until the owner approves the contact sheet.
 - Verdict: acceptable, Low residual risk (a compromised pinned action could write to that one branch).
@@ -252,9 +271,9 @@ Reviewed: every new file under `app/` and `tests/mouflon/`, `tests/e2e/`, and th
 **Review of MOUL-49 (information minimisation, 2026-11-22, version 0.1.4), led by the security engineer:**
 - **In-Home-Assistant docs slimmed.** `app/DOCS.md`, which every Home Assistant administrator can read, now holds only the household user guide. Installation, the token procedure, the repository address, the hub set-up and security internals moved to `docs/install.md` in the private repository.
 - **App listing.** The repository address was removed from the App's `config.yaml`. Example settings use generic names and a documentation-range address (192.0.2.x).
-- **Repository docs made generic.** Device makes, models and names, the hardware details and Home Assistant version of the household, the Jira site and personal names are replaced by generic wording ("battery cameras behind a hub", "a Raspberry Pi", "Camera 1", "Jira project MOUL", "the owner"). The threat model and findings are unchanged in substance.
+- **Repository docs made generic.** Camera make, model and names, the hub brand, the Pi model and memory, the Home Assistant version of the household, the weather-station brand, the employer's Jira site, and personal names are replaced by generic wording ("battery cameras behind a hub", "a Raspberry Pi", "Camera 1", "Jira project MOUL", "the owner"). The threat model and findings are unchanged in substance.
 - **New hard rule** in `AGENTS.md` (rule 10): docs describe the product generically.
-- **Residual:** older internal commits still contain the previous wording; the shareable copy carries no history (accepted, Low).
+- **Residual:** older commits still contain the previous wording. The repository is private and holds no secrets, so the owner chose to fix forward without rewriting history (accepted, Low).
 - The team-agent definitions in `.claude/agents/` come from the separate product-team repository and are not product documentation; they are out of scope here.
 
 **Review of MOUL-41 (demo mode, 2026-11-21):**
@@ -266,3 +285,119 @@ Reviewed: every new file under `app/` and `tests/mouflon/`, `tests/e2e/`, and th
 **Review of MOUL-40 (2026-11-21):** test mode now switches the species filter off, and a new log line names the birds the filter drops. Bird names are not sensitive and no audio is involved. A new optional setting for runs outside Home Assistant (`MOUFLON_HOME_LATITUDE`/`LONGITUDE`, used by CI) holds no secret. No new finding.
 
 **Review of MOUL-39 (daylight listening, 2026-11-21):** the App reads one more entity (`sun.sun`), through the same read-only access. If it cannot read it, it does not listen (fail-safe for the battery). Longer listening raises the battery-drain risk (T12). The battery guard is unchanged and still applies in every mode, and its pauses are reported as "paused: battery …". No new finding.
+
+## 3. iOS companion app (MOUL-63): threat model, Sprint 0 (2026-11-28)
+
+Scope: the owner-only iPhone app in `ios/` described in [`architecture/ios-companion.md`](architecture/ios-companion.md). Owner's decisions (2026-11-28): the **phone's** microphone may be analysed during a walk the user starts, and **nothing audio is ever kept** (no clip switch); Cloudflare is allowed for this app only, to sync the end-to-end encrypted walk journal; an optional "My garden" link reads the garden species list from Home Assistant, read-only; the journal key lives in iCloud Keychain. **The garden rules do not change**: no audio from the cameras is ever kept, and the Pi stays without Cloudflare.
+
+### What we protect
+
+| Asset | Why it matters | Sensitivity |
+|---|---|---|
+| Sound from the phone's microphone during a walk | Voices of the owner, family and passers-by | **High** (exists only in memory, 3 seconds at a time) |
+| Walk tracks and places | Reveal the home address, routines and where the owner is | **High** |
+| The walk journal (species, dates, places) | Personal history; places are the sensitive part | Medium |
+| Journal encryption key (iCloud Keychain) | Opens every synced page | **High** |
+| Home Assistant token ("My garden", optional) | Belongs to a Home Assistant user: can read the home's states and, unless prevented, call services | **High** |
+| Apple signing (App Store Connect API key) | Lets someone publish a build under the owner's name | **High** |
+| Cloudflare API token and Access service token | Deploy code to, or read/write, the owner's Cloudflare | **High** |
+
+### Where the boundaries are
+
+```mermaid
+flowchart LR
+  subgraph phone["iPhone (owner only)"]
+    mic["Microphone<br/>(only during a walk)"] --> mem["3-second windows<br/>in memory, then dropped"]
+    mem --> models["BirdNET 3.0 + Perch<br/>on the phone"]
+    models --> db[("Journal: species, time, confidence<br/>file protection: complete")]
+    key[("iCloud Keychain<br/>journal key (synchronisable)")]
+    local[("Keychain, this device only<br/>Access secret, Home Assistant token")]
+  end
+  db -- "encrypted page (AES-GCM)<br/>+ Access service token" --> edge["Cloudflare Access<br/>(edge check)"]
+  edge --> worker["Worker<br/>(checks again, no logs)"]
+  worker --> r2[("Private R2 bucket<br/>unreadable blobs")]
+  phone -. "optional, GET only:<br/>garden species list" .-> ha["Home Assistant<br/>(existing remote access,<br/>dedicated non-admin user)"]
+  gh["GitHub secrets<br/>(protected environment)"] -. "manual workflows only" .-> asc["App Store Connect<br/>TestFlight, internal only"]
+  gh -. "manual deploy" .-> worker
+```
+
+### Threats and what the design does about them
+
+| # | Threat | Risk before | Mitigation (built in the sprint that brings the feature) | Risk after |
+|---|---|---|---|---|
+| C1 | Walk sound is kept, leaked or synced (voices) | High | **Nothing audio is ever kept** (owner's decision): windows exist in memory only, passed to the models as function arguments, then dropped; no clip feature, no audio field in the journal, nothing in logs, backups or sync. Enforced by tests: `tests/mouflon/test_ios_guards.py` (every push) fails on any API that writes or keeps sound, on audio file names, and on audio/network/logging imports in the shared logic; `MouflonCore`'s `NoAudioTests` fail if the journal entry gains a field or one that could hold sound. iOS's microphone indicator is on during a walk; nothing listens outside a walk; automatic stop | Low |
+| C2 | Tracks reveal the home address and routines | High | Precise track kept on the phone only; synced only end-to-end encrypted; the first and last 200 m of each walk are cut from every map image, drawn trace and synced track; the page shows a locality name. No offline maps (no tile cache). Online maps and place names come from Apple's services (Apple sees the map area requested, as in any map app) | Low |
+| C3 | Someone reads or changes the journal on Cloudflare | High | End-to-end encryption on the phone (AES-GCM 256, CryptoKit); key never sent to Cloudflare. Access service token checked at the edge and again by the Worker; private bucket, no public URL, no CORS; random object names; rate limit. Cloudflare sees only sizes, times and IP addresses | Low |
+| C4 | Telemetry or a tracking SDK | Medium | No analytics, crash or ads SDK: the guard test allows only `MouflonCore` and ONNX Runtime as packages; Worker logs, traces and analytics off; TestFlight crash reports and feedback only if the owner opts in | Low |
+| C5 | Signing or Cloudflare tokens leak | High | The owner pastes them himself into GitHub secrets of a **protected environment** that needs his approval for each run; manual workflows only, from `staging` or `main`; App Store Connect key with the "App Manager" role; Cloudflare API token limited to Workers and R2 on one account; never in Git, logs, the work file or chat | Low |
+| C6 | A TestFlight build reaches someone else | Medium | **Internal testing only**: the owner is the only tester; no public link, no external testers. Builds expire after 90 days | Low |
+| C7 | Poisoned model or library | High | BirdNET 3.0 and Perch files checked against `app/models.lock.json` at build time (3.0 added in Sprint 1 by the Refresh pins workflow); ONNX Runtime pinned to an exact version with its binary checksum, `Package.resolved` committed; Dependabot and Aikido on the repository. **C7-a (Low, open):** `brew install xcodegen` in the manual build is not pinned; acceptable while the build is unsigned and uses no secret, to be pinned before the signing job | Low |
+| C8 | Lost or stolen phone | Medium | iOS passcode and data protection; Access secret and Home Assistant token in the Keychain **on this device only**; revoke the Access service token in Cloudflare and the Home Assistant token in Home Assistant; synced pages stay encrypted | Low |
+| C9 | The exception weakens the garden's privacy | High | AGENTS.md scopes the exceptions to `ios/` and narrows the audio exception to "analysed during a walk, nothing kept"; the companion never connects to the cameras or the Pi's audio; the garden's no-audio tests still run on every push | Low |
+| C10 | Shared data tampered with | Low | Copied from the repository at build time; the phone never downloads the library, the statistics or the thresholds at runtime | Low |
+| C11 | The Home Assistant token ("My garden") is stolen or misused | High | **Optional**: no token exists unless the owner links a garden. The owner creates it for a **dedicated, non-administrator** Home Assistant user; stored in the Keychain with "this device only, after first unlock" (never in iCloud, backups, logs or Cloudflare); sent only over HTTPS to the owner's existing remote-access address, with normal certificate checks; the app's code only sends `GET` for the garden species list. **Revocable** at once by deleting the token (or the user) in Home Assistant; "Unlink garden" in the app deletes it from the Keychain. Home Assistant cannot restrict a token to one entity or to read-only, so a stolen token could read the home's states and call services as that user: hence the dedicated user, which the owner can keep away from sensitive devices | Medium (accepted; optional feature) |
+| C12 | Journal key lost with the Apple Account | Medium (availability) | Key in **iCloud Keychain** (synchronisable, end-to-end protected by Apple), so a new iPhone gets it automatically. If the owner loses his Apple Account, the synced journal cannot be decrypted by anyone: the owner's guide asks him to keep Apple Account recovery current (trusted number, recovery contact or key). Pages still on the phone stay readable | Low |
+| C13 | A bundled part blocks a future store release | Low (legal) | Licence audit in the architecture §3.10: BirdNET 3.0 (Apache 2.0), Perch (Apache 2.0), ONNX Runtime (MIT), public-domain engravings, OFL fonts, GBIF (CC0/CC BY); no BirdNET 2.4 or geo model in the app; `ios/scripts/store_licences.py` drops NC, ND and unknown-licence songs from the companion's copy (tested) | Low |
+
+### Review of Sprint 0 (2026-11-28)
+
+- **What changed:** shared spec and fixtures (`shared/confirmation/`, per-model limits since the owner's decisions), the Swift package `ios/MouflonCore` (pure logic: no audio, no network, no file writes, no logs), an empty SwiftUI shell with a French/English String Catalog, a workflow, three small pure functions extracted from the Pi's code with unchanged behaviour, guard tests on the iOS sources, a store-licence filter for songs, and a model-agreement tool that only reads the repository's test recordings.
+- **Secrets:** none in the commits. The bundle id and team id live in `ios/Config/Local.xcconfig`, ignored by Git; docs use `<BUNDLE_ID>`, `<TEAM_ID>`, `<ACCESS_CLIENT_ID>`, `<HA_TOKEN>` style placeholders.
+- **Workflow:** `contents: read`, no secret, checkout pinned by commit, the macOS job only on demand.
+- **Dependencies:** none added on the Pi or in the Swift package.
+- **Garden:** the Pi's App defaults are unchanged (now checked against the `birdnet-2.4` entry); the garden's no-audio tests still pass.
+- **Aikido:** not visible from the development sandbox; the owner checks its dashboard on the draft pull request. Any recommendation is applied or recorded here as a false positive.
+- **Verdict:** no open High or Critical finding. One Low (C7-a). One Medium accepted by design (C11, only if the owner links a garden).
+
+## 4. Screen Pi (MOUL-58): threat model and review (2026-11-28)
+
+The screen Pi is a small Raspberry Pi that pulls the screen page from Home Assistant and shows it on an HDMI screen (architecture §8.2). It handles no audio and no detection data other than the rendered page.
+
+### What we protect
+
+- The **Home Assistant token** of the screen's user: whoever holds it can act in Home Assistant as that user.
+- The **home network**: the screen Pi is one more device on it and must not become a way in.
+- **Availability** of the screen, and the SD card's life.
+
+### Where the boundaries are
+
+```mermaid
+flowchart LR
+  subgraph Home["Home network"]
+    ha["Home Assistant<br/>(non-admin 'screen' user)"]
+    subgraph SPi["Screen Pi"]
+      fw["nftables: inbound dropped<br/>(SSH key-only allowed)"]
+      svc["mouflon-screen service<br/>unprivileged, sandboxed,<br/>private addresses only"]
+      tok[("Token: root-only file,<br/>systemd credential")]
+    end
+  end
+  internet["Internet"]
+  tok --> svc
+  svc -- "GET state + image<br/>Bearer token, no redirects" --> ha
+  SPi -. "OS updates, time only<br/>(not the service)" .-> internet
+  internet -. "no inbound" .-x fw
+```
+
+### Threats and what the design does about them
+
+| # | Threat | Risk before | Mitigation | Risk after |
+|---|---|---|---|---|
+| S1 | **Token stolen and misused.** Home Assistant cannot limit a token to one entity or to read-only: a token can read every state and call services as its user | High | A **dedicated non-administrator user** (admin-only APIs and settings are refused); the guide asks for "local network only" logins. The token is stored root-only (mode 600), handed to the service as a systemd credential, never in a URL, a log, the settings file, the work file or Git; the program refuses a token file any user can read (600, or systemd's 440 credential, are accepted); logs pass through a filter that masks it; the paste prompt hides it. The program only sends two kinds of `GET`. **Revocable** at once by deleting the token or the user; the guide explains both | Medium (accepted: the platform cannot scope tokens; non-admin user is the mitigation) |
+| S2 | Token sent somewhere else (redirect, proxy, wrong address, internet) | High | Redirects refused (the `Authorization` header would otherwise follow them); environment proxies ignored; the settings refuse a public IP, a path or a login in the address; the service may only reach loopback, link-local and private ranges (`IPAddressDeny=any` + allow-list), so even a mistaken public address fails | Low |
+| S3 | Token read on the home network (plain HTTP inside the house) | Medium | Home network and Wi-Fi encryption only; HTTPS with a private certificate is supported (`ca_file`) if the owner's Home Assistant has one; non-admin user limits the damage; revocable | Low (accepted for a home network) |
+| S4 | Someone on the network attacks the screen Pi | High | No listening service except SSH, **key-only**, no root login, no forwarding; nftables drops all other inbound traffic; Bluetooth off; SSH can be turned off entirely | Low |
+| S5 | A malicious or broken image crashes or exploits the decoder | Medium | Image only from the owner's Home Assistant, after authentication; size capped (10 MB, 4096 × 4096), PNG or JPEG only, checked before decoding; Pillow from the OS, kept patched by automatic updates; the service has no capabilities, a read-only system, and only the framebuffer as a device | Low |
+| S6 | Outdated system on an unattended device | High | Automatic security updates daily (Debian, Debian security, Raspberry Pi archives) with an automatic restart at 04:30 when needed; no pip packages to forget | Low |
+| S7 | Telemetry or a cloud dependency | Medium | The program talks only to Home Assistant; the OS only to its update and time servers; Raspberry Pi Imager's optional telemetry is switched off in the guide | Low |
+| S8 | Screen dark or frozen (availability) | Low | systemd watchdog (120 s) and automatic restart; hardware watchdog for a frozen Pi; offline page with retries; logs in RAM and no swap file to spare the SD card | Low |
+| S9 | The garden App gains an attack surface | High | Nothing changes on the Home Assistant Pi: no new port, no new App option; the screen Pi uses Home Assistant's existing API behind its login | Low |
+| S10 | Lost, stolen or discarded screen Pi | Medium | Revoke the token or delete the `screen` user in Home Assistant (guide, "Remove or revoke"); `uninstall.sh` shreds the token file; the card holds no other secret (the SSH key stays on the owner's computer) | Low |
+
+### Review of version 0.1.0 (2026-11-28)
+
+- **Code:** `screen_pi/mouflon_screen/` uses only the Python standard library and Pillow (a test enforces the allow-list). Two `GET` requests with a timeout, no redirects, no proxies, size limits, content-type and format checks before decoding. The token never appears in URLs, exception messages, logs or `repr` (tests). No file is written except by the optional `file` display backend.
+- **Setup:** the systemd unit's hardening and the installer's protections (logs in RAM, automatic updates, firewall, key-only SSH, hardware watchdog, no pip, no `curl`) are checked by tests. The installer stops before turning off SSH passwords if the admin user has no SSH key, so the owner cannot lock himself out. The token prompt does not echo, writes through a private temporary file (umask 077) and never prints the token.
+- **Dependencies:** none added to the repository's Python packages or locks. On the Pi: `python3`, `python3-pil`, `unattended-upgrades`, `nftables`, all from the OS archives.
+- **Garden App:** unchanged.
+- **Aikido:** not visible from the development sandbox; the owner checks its dashboard on the pull request. Any recommendation is applied or recorded here as a false positive.
+- **Verdict:** no open High or Critical finding. One Medium accepted by design (S1, Home Assistant cannot scope tokens; a dedicated non-admin user is the mitigation). One Low accepted (S3, plain HTTP inside the home network).

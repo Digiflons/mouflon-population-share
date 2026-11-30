@@ -1,0 +1,168 @@
+{
+  "sourceLanguage": "fr",
+  "strings": {
+    "badge.new_for_garden": {
+      "comment": "A species the linked garden has never heard",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New for the garden"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouveau pour le jardin"
+          }
+        }
+      }
+    },
+    "badge.new_for_me": {
+      "comment": "A species seen for the first time in the journal",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New for me"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouveau pour moi"
+          }
+        }
+      }
+    },
+    "journal.empty": {
+      "comment": "Shown when the journal has no page",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No walks yet."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune promenade pour l'instant."
+          }
+        }
+      }
+    },
+    "journal.season_new": {
+      "comment": "Heading of the season's new species",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New this season"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouveautés de la saison"
+          }
+        }
+      }
+    },
+    "journal.title": {
+      "comment": "Title of the walk journal",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Walk journal"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carnet de promenades"
+          }
+        }
+      }
+    },
+    "rules.required": {
+      "comment": "Footer; %lld is the number of checks needed",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirmation rules shared with the garden: %lld checks out of 4"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Règles de confirmation partagées avec le jardin : %lld vérifications sur 4"
+          }
+        }
+      }
+    },
+    "settings.garden": {
+      "comment": "Optional setting that links a garden",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My garden"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mon jardin"
+          }
+        }
+      }
+    },
+    "walk.finish": {
+      "comment": "Button that ends the walk",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finish"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminer"
+          }
+        }
+      }
+    },
+    "walk.start": {
+      "comment": "Button that starts listening for a walk",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start the walk"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Commencer la promenade"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

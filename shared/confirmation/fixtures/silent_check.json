@@ -1,0 +1,12 @@
+{
+  "about": "Silent band (0.20-0.50): rescued only if observed locally AND Perch's score >= perch_agreement. 'perch' is null when Perch was not asked (local check failed first, or Perch is off).",
+  "cases": [
+    {"name": "observed and Perch sure", "local": "observed", "perch": "agree", "score": 0.85, "outcome": "rescued"},
+    {"name": "observed and Perch exactly at the limit", "local": "observed", "perch": "agree", "score": 0.70, "outcome": "rescued"},
+    {"name": "observed but Perch below the limit", "local": "observed", "perch": "disagree", "score": 0.69, "outcome": "rejected"},
+    {"name": "observed but Perch busy", "local": "observed", "perch": "skipped:busy", "score": null, "outcome": "skipped"},
+    {"name": "observed but Perch off", "local": "observed", "perch": null, "score": null, "outcome": "skipped"},
+    {"name": "rarely observed locally", "local": "rare", "perch": null, "score": null, "outcome": "rejected"},
+    {"name": "no local statistics", "local": "skipped:unavailable", "perch": null, "score": null, "outcome": "skipped"}
+  ]
+}

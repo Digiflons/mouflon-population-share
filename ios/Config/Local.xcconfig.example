@@ -1,0 +1,4 @@
+// Copy to Local.xcconfig (ignored by Git) and fill in on your Mac.
+// Neither value is a secret, but they identify your Apple account: keep them out of Git.
+MOUFLON_BUNDLE_ID = <BUNDLE_ID>
+MOUFLON_TEAM_ID = <TEAM_ID>

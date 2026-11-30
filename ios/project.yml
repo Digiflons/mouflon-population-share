@@ -1,0 +1,63 @@
+# XcodeGen spec of the iOS companion (MOUL-63). The Xcode project is generated from
+# this file (`xcodegen generate`, on a Mac or in the manual iOS workflow) and is not
+# committed. The bundle identifier and team id come from Config/Local.xcconfig (not
+# committed; copy Config/Local.xcconfig.example) or from the workflow's settings.
+name: MouflonCompanion
+options:
+  # French first, English available (String Catalog MouflonCompanion/App/Localizable.xcstrings).
+  developmentLanguage: fr
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+configFiles:
+  Debug: Config/Base.xcconfig
+  Release: Config/Base.xcconfig
+packages:
+  MouflonCore:
+    path: MouflonCore
+targets:
+  MouflonCompanion:
+    type: application
+    platform: iOS
+    sources:
+      - path: MouflonCompanion/App
+      - path: MouflonCompanion/Resources
+        type: folder
+        optional: true
+    dependencies:
+      - package: MouflonCore
+    info:
+      path: MouflonCompanion/Info.plist
+      properties:
+        CFBundleDisplayName: "Mouflon"
+        CFBundleDevelopmentRegion: fr
+        CFBundleLocalizations: [fr, en]
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        ITSAppUsesNonExemptEncryption: false
+        UILaunchScreen: {}
+        # Bundled OFL fonts, copied from app/fonts by scripts/sync-shared-data.sh.
+        UIAppFonts:
+          - Shared/fonts/IMFellEnglish-Regular.ttf
+          - Shared/fonts/IMFellEnglish-Italic.ttf
+          - Shared/fonts/IMFellEnglishSC-Regular.ttf
+          - Shared/fonts/PinyonScript-Regular.ttf
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: "$(MOUFLON_BUNDLE_ID)"
+        DEVELOPMENT_TEAM: "$(MOUFLON_TEAM_ID)"
+        CODE_SIGN_STYLE: Automatic
+        TARGETED_DEVICE_FAMILY: "1"
+        SWIFT_VERSION: "5.10"
+        SWIFT_EMIT_LOC_STRINGS: YES
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+schemes:
+  MouflonCompanion:
+    build:
+      targets:
+        MouflonCompanion: all
+    test:
+      targets:
+        - package: MouflonCore/MouflonCoreTests

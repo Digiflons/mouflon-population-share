@@ -92,7 +92,11 @@ class Settings:
     screen_size: tuple[int, int] = (480, 800)
     screen_refresh_minutes: int = 10
     screen_view: str = "collage"
+    song_player: str = ""
     data_dir: Path = field(default=Path("/data/mouflon"))
+
+
+_MEDIA_PLAYER = re.compile(r"^media_player\.[a-z0-9_]+$")
 
 
 def parse_window(text: str) -> Window:
@@ -173,6 +177,7 @@ def from_dict(raw: dict, data_dir: Path | None = None) -> Settings:
         screen_size=parse_size(str(raw.get("screen_size", "480x800"))),
         screen_refresh_minutes=int(raw.get("screen_refresh_minutes", 10)),
         screen_view=str(raw.get("screen_view", "collage")),
+        song_player=str(raw.get("song_player") or "").strip(),
         data_dir=data_dir or Path("/data/mouflon"),
     )
     if settings.demo_mode and settings.test_mode:
@@ -198,6 +203,11 @@ def from_dict(raw: dict, data_dir: Path | None = None) -> Settings:
         raise ConfigError("silent_check_min must not be above min_confidence")
     if not 0 < settings.perch_agreement < 1:
         raise ConfigError("perch_agreement must be between 0 and 1")
+    if settings.song_player and not _MEDIA_PLAYER.match(settings.song_player):
+        raise ConfigError(
+            "song_player must be a media player entity id such as "
+            "media_player.living_room, or empty"
+        )
     if settings.log_retention_days < 1:
         raise ConfigError("log_retention_days must be at least 1")
     return settings

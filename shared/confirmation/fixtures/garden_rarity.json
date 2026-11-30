@@ -1,0 +1,14 @@
+{
+  "about": "Garden level from the bird log (first ever, distinct days heard in the last 12 months vs rare_garden_days) and regional level from the geo model probability vs regional_threshold (null = unknown). The iOS companion has no geo model (its licence is not store-compatible), so its regional level is always 'unknown'; 'plausible here this week' comes from the local check instead.",
+  "garden": [
+    {"first_ever": true, "distinct_days": 0, "level": "new"},
+    {"first_ever": false, "distinct_days": 2, "level": "rare"},
+    {"first_ever": false, "distinct_days": 3, "level": "regular"}
+  ],
+  "regional": [
+    {"probability": null, "level": "unknown"},
+    {"probability": 0.05, "level": "unusual"},
+    {"probability": 0.10, "level": "usual"},
+    {"probability": 0.80, "level": "usual"}
+  ]
+}

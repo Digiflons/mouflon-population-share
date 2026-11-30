@@ -10,6 +10,7 @@
 | [security.md](security.md) | Threat model and security review, findings ranked |
 | [testing.md](testing.md) | How to run the tests and the latest test reports |
 | [install.md](install.md) | Installation and set-up: repository access token, MQTT, camera streams, dashboard |
+| [install-screen-pi.md](install-screen-pi.md) | Set-up guide of the screen Pi (MOUL-58): flash, plug in, screen user and token, verify, remove |
 | [../app/DOCS.md](../app/DOCS.md) | The household user guide shown in Home Assistant: settings, statuses, privacy, demo and test mode |
 | [home-assistant/birds-dashboard.yaml](home-assistant/birds-dashboard.yaml) | Reference copy of the "Birds" dashboard in Home Assistant (and the Outdoor section) |
 | [illustrations/before-after.html](illustrations/before-after.html) | The 33 multi-species plates of the full library before (whole plate) and after their crop box (0.6.0), also as a PNG |

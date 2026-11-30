@@ -73,7 +73,7 @@ One device, **Mouflon Population**, with:
   - the world conservation status (for example "Near threatened", `Quasi menacé`).
 
   A rare bird only counts once confirmed (see below); until then it is marked "Confirmation in progress" (`Confirmation en cours`). Confirmed rare birds fire the `event.mouflon_population_rare_bird` event, which you can use for a phone notification.
-- **Songs:** a button or an automation can play a **reference recording of the species** (xeno-canto, credited); touching a plate opens its page. This is never sound recorded in your garden.
+- **Songs:** tapping a bird's engraving on the dashboard opens a **reference recording of its species** (xeno-canto, credited with the recordist, the recording number and its licence) in Home Assistant's media page; tap the bird's name there and it plays on the phone or tablet you are holding. A long press opens the bird's page. Under each engraving, "Tap to listen" (`♪ Toucher pour écouter`) tells you a song is available. The optional **Fixed speaker for songs** setting (`Enceinte fixe pour les chants`) is only for buttons or automations that play a song on a given speaker; leave it empty otherwise. This is never sound recorded in your garden.
 
 ## Uncertain, new and rare birds: confirmation
 

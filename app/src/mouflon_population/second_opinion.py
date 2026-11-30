@@ -77,6 +77,11 @@ class Opinion:
     seconds: float | None = None
 
 
+def perch_score(logit: float, offset: float = LOGIT_OFFSET) -> float:
+    """sigmoid(logit - offset); shared spec with the iOS companion (MOUL-63)."""
+    return 1.0 / (1.0 + math.exp(offset - logit))
+
+
 def parse_labels(text: str) -> list[str]:
     """Scientific names in output order (one per line, optional header)."""
     names = []
@@ -270,6 +275,6 @@ class SecondOpinion:
         finally:
             self._lock.release()
         seconds = time.monotonic() - started
-        score = 1.0 / (1.0 + math.exp(LOGIT_OFFSET - float(logits[index])))
+        score = perch_score(float(logits[index]))
         verdict = "agree" if score >= self.agree_score else "disagree"
         return Opinion(verdict, round(score, 3), round(seconds, 3))

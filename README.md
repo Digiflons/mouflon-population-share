@@ -20,7 +20,9 @@ It uses **BirdNET**, a bird-sound recognition model from the Cornell Lab of Orni
 | How to install | [docs/install.md](docs/install.md) · user guide shown in Home Assistant: [app/DOCS.md](app/DOCS.md) |
 | Demo mode | Fake, clearly marked bird detections to preview Home Assistant before the microphone works |
 | E-ink screen | [docs/screen-preview/preview.html](docs/screen-preview/preview.html): the demo screen, from sample data |
+| Screen Pi | [docs/install-screen-pi.md](docs/install-screen-pi.md): a small dedicated Raspberry Pi that shows the screen page on an HDMI screen (e-ink later), read-only ([screen_pi/](screen_pi/README.md)) |
 | Home Assistant dashboard | Reference copy: [docs/home-assistant/](docs/home-assistant/birds-dashboard.yaml) |
+| iOS companion | Sprint 0 closed, architecture approved 2026-11-28; Sprint 1 in progress (MOUL-63): an owner-only iPhone app for walks (BirdNET 3.0, nothing audio kept, optional garden link), sharing the garden's confirmation rule. [Architecture](docs/architecture/ios-companion.md) · [owner's set-up](docs/install-ios.md) |
 | Runs in production | Nothing yet |
 
 ## How it works

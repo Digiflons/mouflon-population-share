@@ -1,0 +1,21 @@
+{
+  "about": "Which confirmation path a BirdNET detection takes. 'local' is the local observation level ('observed', 'rare' or 'skipped:<reason>'); 'is_rare' means new or rare for the garden, unusual for the region, or threatened. Score limits come from the model's entry in thresholds.json: every case runs once for each model in 'models', unless it names its own 'model'. 'confirm_twice' overrides common_confirm_twice.",
+  "models": ["birdnet-2.4", "birdnet-3.0"],
+  "cases": [
+    {"name": "below the silent band", "confidence": 0.10, "is_rare": false, "local": "observed", "band": "ignored"},
+    {"name": "silent band, lower edge", "confidence": 0.20, "is_rare": false, "local": "observed", "band": "silent"},
+    {"name": "silent band, upper edge", "confidence": 0.49, "is_rare": false, "local": "observed", "band": "silent"},
+    {"name": "unsure, lower edge", "confidence": 0.50, "is_rare": false, "local": "observed", "band": "checks"},
+    {"name": "unsure, upper edge", "confidence": 0.74, "is_rare": false, "local": "observed", "band": "checks"},
+    {"name": "sure and common", "confidence": 0.75, "is_rare": false, "local": "observed", "band": "repeat"},
+    {"name": "sure but rare for the garden", "confidence": 0.75, "is_rare": true, "local": "observed", "band": "checks"},
+    {"name": "sure but rarely observed locally", "confidence": 0.90, "is_rare": false, "local": "rare", "band": "checks"},
+    {"name": "sure, local statistics unavailable", "confidence": 0.90, "is_rare": false, "local": "skipped:unavailable", "band": "repeat"},
+    {"name": "sure and common, confirm at once", "confidence": 0.90, "is_rare": false, "local": "observed", "confirm_twice": false, "band": "at_once"},
+    {"name": "unsure stays checked even when confirming at once", "confidence": 0.60, "is_rare": false, "local": "observed", "confirm_twice": false, "band": "checks"},
+    {"name": "companion model, silent band, lower edge (provisional limits)", "model": "birdnet-3.0", "confidence": 0.20, "is_rare": false, "local": "observed", "band": "silent"},
+    {"name": "companion model, unsure, lower edge (provisional limits)", "model": "birdnet-3.0", "confidence": 0.50, "is_rare": false, "local": "observed", "band": "checks"},
+    {"name": "companion model, sure and common (provisional limits)", "model": "birdnet-3.0", "confidence": 0.75, "is_rare": false, "local": "observed", "band": "repeat"},
+    {"name": "companion model away from Belgium: local check skipped", "model": "birdnet-3.0", "confidence": 0.80, "is_rare": false, "local": "skipped:outside_region", "band": "repeat"}
+  ]
+}

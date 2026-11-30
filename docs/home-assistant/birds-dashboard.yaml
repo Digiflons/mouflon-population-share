@@ -24,8 +24,16 @@ views:
       # One vertical stack per bird: the drawing (a picture-entity with no
       # aspect_ratio, so the card never crops the plate; the App already prints it on
       # aged paper with a soft edge), then a short centred legend. Tapping a drawing
-      # opens its details. Drawings come from the App's image entities, served by
-      # Home Assistant itself. Rarity pills use Mushroom chips (HACS).
+      # opens that tile's song in Home Assistant's media browser with the "this
+      # device" player (0.8.0, MOUL-48): one more tap on the bird's name plays the
+      # species' reference song on the phone or tablet showing the dashboard,
+      # through Home Assistant's own signed-in media access (no extra card, no
+      # HACS component, nothing public). The App keeps one folder per tile
+      # (songs/tiles/last-bird, today-1 ... today-6) holding its current bird's
+      # song. A long press opens the details. The legend's last line ("♪ Toucher
+      # pour écouter" / "♪ Tap to listen", or "no reference song") comes from the
+      # App. Drawings come from the App's image entities, served by Home Assistant
+      # itself. Rarity pills use Mushroom chips (HACS).
       - type: grid
         column_span: 3
         cards:
@@ -40,12 +48,15 @@ views:
                 show_name: false
                 show_state: false
                 tap_action:
+                  action: navigate
+                  navigation_path: /media-browser/browser/%2Cmedia-source%3A%2F%2Fmedia_source%2Flocal%2Fmouflon_population%2Fsongs%2Ftiles%2Flast-bird
+                hold_action:
                   action: more-info
               - type: markdown
                 text_only: true
                 content: >-
                   {% set b = 'sensor.mouflon_population_last_bird' %}
-                  <center><b>{{ state_attr(b, 'common_name') or "Pas encore d'oiseau" }}</b><br><small>{% if state_attr(b, 'demo') %}DÉMO — inventé · {% endif %}{{ state_attr(b, 'scientific_name') or '' }} · vu à {{ (state_attr(b, 'detected_at') or '')[11:16] }}</small></center>
+                  <center><b>{{ state_attr(b, 'common_name') or "Pas encore d'oiseau" }}</b><br><small>{% if state_attr(b, 'demo') %}DÉMO — inventé · {% endif %}{{ state_attr(b, 'scientific_name') or '' }} · vu à {{ (state_attr(b, 'detected_at') or '')[11:16] }}<br>{{ state_attr(b, 'song_hint') or '' }}</small></center>
           # Confirmation in progress (MOUL-53, MOUL-54, MOUL-55): a loading bar on the
           # provisional bird and its four checks; two done confirm it. Shown only while
           # it is being confirmed. No button: it confirms itself.
@@ -143,12 +154,15 @@ views:
                 show_name: false
                 show_state: false
                 tap_action:
+                  action: navigate
+                  navigation_path: /media-browser/browser/%2Cmedia-source%3A%2F%2Fmedia_source%2Flocal%2Fmouflon_population%2Fsongs%2Ftiles%2Ftoday-1
+                hold_action:
                   action: more-info
               - type: markdown
                 text_only: true
                 content: >-
                   {% set s = state_attr('sensor.mouflon_population_species_today', 'species') or [] %}
-                  {% if s | length > 0 %}{% set i = s[0] %}<center><b>{{ i.common_name }}</b><br><small>{% if i.status == 'provisional' %}Confirmation… {{ i.confirmation_progress }} % · encore {{ i.minutes_left }} min{% else %}{{ i.count }}× · vu à {{ (i.last_heard or '')[11:16] }}{% set r = (i.rarity or {}).get('labels', []) %}{% if r %} · {{ r | join(' · ') }}{% endif %}{% endif %}</small></center>{% else %}<center><b>Gravure à venir</b></center>{% endif %}
+                  {% if s | length > 0 %}{% set i = s[0] %}<center><b>{{ i.common_name }}</b><br><small>{% if i.status == 'provisional' %}Confirmation… {{ i.confirmation_progress }} % · encore {{ i.minutes_left }} min{% else %}{{ i.count }}× · vu à {{ (i.last_heard or '')[11:16] }}{% set r = (i.rarity or {}).get('labels', []) %}{% if r %} · {{ r | join(' · ') }}{% endif %}{% endif %}<br>{{ i.song_hint or '' }}</small></center>{% else %}<center><b>Gravure à venir</b></center>{% endif %}
           - type: vertical-stack
             grid_options:
               columns: 12
@@ -158,12 +172,15 @@ views:
                 show_name: false
                 show_state: false
                 tap_action:
+                  action: navigate
+                  navigation_path: /media-browser/browser/%2Cmedia-source%3A%2F%2Fmedia_source%2Flocal%2Fmouflon_population%2Fsongs%2Ftiles%2Ftoday-2
+                hold_action:
                   action: more-info
               - type: markdown
                 text_only: true
                 content: >-
                   {% set s = state_attr('sensor.mouflon_population_species_today', 'species') or [] %}
-                  {% if s | length > 1 %}{% set i = s[1] %}<center><b>{{ i.common_name }}</b><br><small>{% if i.status == 'provisional' %}Confirmation… {{ i.confirmation_progress }} % · encore {{ i.minutes_left }} min{% else %}{{ i.count }}× · vu à {{ (i.last_heard or '')[11:16] }}{% set r = (i.rarity or {}).get('labels', []) %}{% if r %} · {{ r | join(' · ') }}{% endif %}{% endif %}</small></center>{% else %}<center><b>Gravure à venir</b></center>{% endif %}
+                  {% if s | length > 1 %}{% set i = s[1] %}<center><b>{{ i.common_name }}</b><br><small>{% if i.status == 'provisional' %}Confirmation… {{ i.confirmation_progress }} % · encore {{ i.minutes_left }} min{% else %}{{ i.count }}× · vu à {{ (i.last_heard or '')[11:16] }}{% set r = (i.rarity or {}).get('labels', []) %}{% if r %} · {{ r | join(' · ') }}{% endif %}{% endif %}<br>{{ i.song_hint or '' }}</small></center>{% else %}<center><b>Gravure à venir</b></center>{% endif %}
           - type: vertical-stack
             grid_options:
               columns: 12
@@ -173,12 +190,15 @@ views:
                 show_name: false
                 show_state: false
                 tap_action:
+                  action: navigate
+                  navigation_path: /media-browser/browser/%2Cmedia-source%3A%2F%2Fmedia_source%2Flocal%2Fmouflon_population%2Fsongs%2Ftiles%2Ftoday-3
+                hold_action:
                   action: more-info
               - type: markdown
                 text_only: true
                 content: >-
                   {% set s = state_attr('sensor.mouflon_population_species_today', 'species') or [] %}
-                  {% if s | length > 2 %}{% set i = s[2] %}<center><b>{{ i.common_name }}</b><br><small>{% if i.status == 'provisional' %}Confirmation… {{ i.confirmation_progress }} % · encore {{ i.minutes_left }} min{% else %}{{ i.count }}× · vu à {{ (i.last_heard or '')[11:16] }}{% set r = (i.rarity or {}).get('labels', []) %}{% if r %} · {{ r | join(' · ') }}{% endif %}{% endif %}</small></center>{% else %}<center><b>Gravure à venir</b></center>{% endif %}
+                  {% if s | length > 2 %}{% set i = s[2] %}<center><b>{{ i.common_name }}</b><br><small>{% if i.status == 'provisional' %}Confirmation… {{ i.confirmation_progress }} % · encore {{ i.minutes_left }} min{% else %}{{ i.count }}× · vu à {{ (i.last_heard or '')[11:16] }}{% set r = (i.rarity or {}).get('labels', []) %}{% if r %} · {{ r | join(' · ') }}{% endif %}{% endif %}<br>{{ i.song_hint or '' }}</small></center>{% else %}<center><b>Gravure à venir</b></center>{% endif %}
           - type: vertical-stack
             grid_options:
               columns: 12
@@ -188,12 +208,15 @@ views:
                 show_name: false
                 show_state: false
                 tap_action:
+                  action: navigate
+                  navigation_path: /media-browser/browser/%2Cmedia-source%3A%2F%2Fmedia_source%2Flocal%2Fmouflon_population%2Fsongs%2Ftiles%2Ftoday-4
+                hold_action:
                   action: more-info
               - type: markdown
                 text_only: true
                 content: >-
                   {% set s = state_attr('sensor.mouflon_population_species_today', 'species') or [] %}
-                  {% if s | length > 3 %}{% set i = s[3] %}<center><b>{{ i.common_name }}</b><br><small>{% if i.status == 'provisional' %}Confirmation… {{ i.confirmation_progress }} % · encore {{ i.minutes_left }} min{% else %}{{ i.count }}× · vu à {{ (i.last_heard or '')[11:16] }}{% set r = (i.rarity or {}).get('labels', []) %}{% if r %} · {{ r | join(' · ') }}{% endif %}{% endif %}</small></center>{% else %}<center><b>Gravure à venir</b></center>{% endif %}
+                  {% if s | length > 3 %}{% set i = s[3] %}<center><b>{{ i.common_name }}</b><br><small>{% if i.status == 'provisional' %}Confirmation… {{ i.confirmation_progress }} % · encore {{ i.minutes_left }} min{% else %}{{ i.count }}× · vu à {{ (i.last_heard or '')[11:16] }}{% set r = (i.rarity or {}).get('labels', []) %}{% if r %} · {{ r | join(' · ') }}{% endif %}{% endif %}<br>{{ i.song_hint or '' }}</small></center>{% else %}<center><b>Gravure à venir</b></center>{% endif %}
           - type: vertical-stack
             grid_options:
               columns: 12
@@ -203,12 +226,15 @@ views:
                 show_name: false
                 show_state: false
                 tap_action:
+                  action: navigate
+                  navigation_path: /media-browser/browser/%2Cmedia-source%3A%2F%2Fmedia_source%2Flocal%2Fmouflon_population%2Fsongs%2Ftiles%2Ftoday-5
+                hold_action:
                   action: more-info
               - type: markdown
                 text_only: true
                 content: >-
                   {% set s = state_attr('sensor.mouflon_population_species_today', 'species') or [] %}
-                  {% if s | length > 4 %}{% set i = s[4] %}<center><b>{{ i.common_name }}</b><br><small>{% if i.status == 'provisional' %}Confirmation… {{ i.confirmation_progress }} % · encore {{ i.minutes_left }} min{% else %}{{ i.count }}× · vu à {{ (i.last_heard or '')[11:16] }}{% set r = (i.rarity or {}).get('labels', []) %}{% if r %} · {{ r | join(' · ') }}{% endif %}{% endif %}</small></center>{% else %}<center><b>Gravure à venir</b></center>{% endif %}
+                  {% if s | length > 4 %}{% set i = s[4] %}<center><b>{{ i.common_name }}</b><br><small>{% if i.status == 'provisional' %}Confirmation… {{ i.confirmation_progress }} % · encore {{ i.minutes_left }} min{% else %}{{ i.count }}× · vu à {{ (i.last_heard or '')[11:16] }}{% set r = (i.rarity or {}).get('labels', []) %}{% if r %} · {{ r | join(' · ') }}{% endif %}{% endif %}<br>{{ i.song_hint or '' }}</small></center>{% else %}<center><b>Gravure à venir</b></center>{% endif %}
           - type: vertical-stack
             grid_options:
               columns: 12
@@ -218,12 +244,15 @@ views:
                 show_name: false
                 show_state: false
                 tap_action:
+                  action: navigate
+                  navigation_path: /media-browser/browser/%2Cmedia-source%3A%2F%2Fmedia_source%2Flocal%2Fmouflon_population%2Fsongs%2Ftiles%2Ftoday-6
+                hold_action:
                   action: more-info
               - type: markdown
                 text_only: true
                 content: >-
                   {% set s = state_attr('sensor.mouflon_population_species_today', 'species') or [] %}
-                  {% if s | length > 5 %}{% set i = s[5] %}<center><b>{{ i.common_name }}</b><br><small>{% if i.status == 'provisional' %}Confirmation… {{ i.confirmation_progress }} % · encore {{ i.minutes_left }} min{% else %}{{ i.count }}× · vu à {{ (i.last_heard or '')[11:16] }}{% set r = (i.rarity or {}).get('labels', []) %}{% if r %} · {{ r | join(' · ') }}{% endif %}{% endif %}</small></center>{% else %}<center><b>Gravure à venir</b></center>{% endif %}
+                  {% if s | length > 5 %}{% set i = s[5] %}<center><b>{{ i.common_name }}</b><br><small>{% if i.status == 'provisional' %}Confirmation… {{ i.confirmation_progress }} % · encore {{ i.minutes_left }} min{% else %}{{ i.count }}× · vu à {{ (i.last_heard or '')[11:16] }}{% set r = (i.rarity or {}).get('labels', []) %}{% if r %} · {{ r | join(' · ') }}{% endif %}{% endif %}<br>{{ i.song_hint or '' }}</small></center>{% else %}<center><b>Gravure à venir</b></center>{% endif %}
       # Optional "Screen" section (MOUL-56): the e-ink demo screen as rendered by the
       # App, refreshed slowly. Show it full-width on a tablet to simulate the frame.
       - type: grid

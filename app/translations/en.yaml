@@ -126,3 +126,11 @@ configuration:
     description: >-
       collage shows one page with the last bird large in the middle; alternate
       shows the last bird, then today's birds, in turn at each refresh.
+  song_player:
+    name: Fixed speaker for songs
+    description: >-
+      Optional. Empty (the default): the song plays on the device where you tap
+      the drawing (phone or tablet). Enter a media player, for example
+      media_player.living_room, only for the "Play the song" script used by
+      buttons or automations. Reference songs are recordings of each species
+      from xeno-canto, never sound from your garden.

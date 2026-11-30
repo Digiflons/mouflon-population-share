@@ -1,0 +1,26 @@
+# Settings of the Mouflon Population screen Pi. No secret goes here: the Home
+# Assistant token is in its own root-only file, /etc/mouflon-screen/token.
+
+# Home Assistant on the home network (its IP address is the safest choice).
+home_assistant_url = "http://homeassistant.local:8123"
+
+# The image the garden App publishes for the screen.
+entity_id = "image.mouflon_population_screen"
+
+# Words on the offline page: "fr" (default) or "en".
+language = "fr"
+
+# How often to ask Home Assistant whether the image changed, in seconds (minimum 15).
+check_seconds = 60
+
+# Fetch the image at least this often even if nothing changed, in minutes.
+refresh_minutes = 5
+
+# Keep the last image this long when Home Assistant stops answering, in minutes,
+# then show the offline page.
+offline_after_minutes = 10
+
+# Display backend: "hdmi" (any HDMI screen, through the framebuffer) or "file"
+# (writes a PNG to file_output; for trying the program on a computer).
+display = "hdmi"
+framebuffer = "/dev/fb0"

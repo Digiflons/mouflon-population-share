@@ -16,10 +16,10 @@ on:
   workflow_dispatch:
     inputs:
       step:
-        description: "all (full library, several hours) or demo-pack (demo species only)"
+        description: "songs (reference songs only, about 15 min), all (full library, several hours) or demo-pack (demo species only)"
         required: true
         type: choice
-        options: [demo-pack, all]
+        options: [songs, demo-pack, all]
         default: demo-pack
 
 permissions:
@@ -43,7 +43,7 @@ jobs:
           INPUT_STEP: ${{ inputs.step }}
         run: |
           step="${INPUT_STEP:-$(cat tools/illustrations/STEP)}"
-          case "$step" in all|demo-pack) ;; *) echo "::error::unknown step $step"; exit 1;; esac
+          case "$step" in all|demo-pack|songs) ;; *) echo "::error::unknown step $step"; exit 1;; esac
           echo "step=$step" >> "$GITHUB_OUTPUT"
 
   illustrations:
@@ -117,6 +117,7 @@ jobs:
             work/thumbs/
             work/eink/
             work/songs/
+            work/songs-coverage.md
       - name: Keep the original plates for review
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -244,4 +245,89 @@ jobs:
           git add -A
           if git diff --cached --quiet; then echo "Nothing new"; exit 0; fi
           git -c user.name="github-actions[bot]" -c user.email="41898270+github-actions[bot]@users.noreply.github.com" commit --quiet -m "Demo starter pack from ${GITHUB_SHA}"
+          git push --quiet "$remote" "HEAD:refs/heads/$BRANCH"
+
+  # Reference songs only (MOUL-48): one xeno-canto recording per species of the
+  # installed library (app/library/catalogue.json), trimmed and normalised. Third-
+  # party recordings of each species, never garden sound. Needs the owner's
+  # XENO_CANTO_API_KEY secret, sent only to xeno-canto and never printed (no URL is
+  # printed; GitHub also masks secrets in logs).
+  songs:
+    needs: choose
+    if: needs.choose.outputs.step == 'songs'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    concurrency:
+      group: bird-songs
+      cancel-in-progress: false
+    env:
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - name: Set the stop time
+        run: echo "LIBRARY_DEADLINE=$(( $(date +%s) + (90 - 10) * 60 ))" >> "$GITHUB_ENV"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.13"
+      - name: Install tools
+        run: |
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+          pip install --require-hashes --no-deps -r tools/illustrations/requirements-pack.lock
+      - name: Fetch the reference songs
+        working-directory: tools/illustrations
+        env:
+          XENO_CANTO_API_KEY: ${{ secrets.XENO_CANTO_API_KEY }}
+        run: python pipeline.py library_species songs --work "$GITHUB_WORKSPACE/work"
+      - name: Keep the songs for review
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: bird-songs
+          retention-days: 30
+          path: |
+            work/songs-manifest.json
+            work/songs-coverage.md
+            work/songs/
+
+  # Writes only the songs/ folder of the library-build branch; the rest of the
+  # branch is left as it is. Runs no project code. Never force-pushes.
+  save-songs:
+    needs: songs
+    if: always() && needs.songs.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: bird-illustrations-songs-save
+      cancel-in-progress: false
+    permissions:
+      contents: write
+    steps:
+      - name: Get the songs
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: bird-songs
+          path: songs-build
+      - name: Commit them to library-build/songs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          BRANCH: library-build
+        run: |
+          set -eu
+          [ "$BRANCH" = "library-build" ] || { echo "::error::refusing to push to $BRANCH"; exit 1; }
+          [ -s songs-build/songs-manifest.json ] || { echo "::error::no songs manifest"; exit 1; }
+          remote="https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git ls-remote --exit-code --heads "$remote" "$BRANCH" >/dev/null; then
+            git clone --quiet --depth 1 --branch "$BRANCH" "$remote" target
+          else
+            git init --quiet -b "$BRANCH" target
+          fi
+          rm -rf target/songs
+          mkdir -p target/songs
+          cp -r songs-build/. target/songs/
+          cd target
+          git add -A
+          if git diff --cached --quiet; then echo "Nothing new"; exit 0; fi
+          git -c user.name="github-actions[bot]" -c user.email="41898270+github-actions[bot]@users.noreply.github.com" commit --quiet -m "Reference songs from ${GITHUB_SHA}"
           git push --quiet "$remote" "HEAD:refs/heads/$BRANCH"

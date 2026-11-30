@@ -130,3 +130,12 @@ configuration:
       collage montre une seule page avec le dernier oiseau en grand au centre ;
       alternate montre le dernier oiseau puis les oiseaux du jour, à tour de rôle
       à chaque rafraîchissement.
+  song_player:
+    name: Enceinte fixe pour les chants
+    description: >-
+      Facultatif. Vide (par défaut) : le chant joue sur l'appareil où vous
+      touchez la gravure (téléphone ou tablette). Indiquez un lecteur
+      multimédia, par exemple media_player.salon, seulement pour le script
+      « Écouter le chant » utilisé par des boutons ou des automatisations. Les
+      chants de référence sont des enregistrements de chaque espèce issus de
+      xeno-canto, jamais le son de votre jardin.
